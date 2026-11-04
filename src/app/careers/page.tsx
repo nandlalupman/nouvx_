@@ -1,26 +1,14 @@
 "use client";
 
+import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
+import { SiteHeader } from "@/components/navigation/SiteHeader";
+
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  Briefcase, 
-  MapPin, 
-  Cpu, 
-  Bot, 
-  Eye, 
-  Server, 
-  Shield, 
-  Sparkles, 
-  CheckCircle2, 
-  Send,
-  X,
-  AlertCircle,
-  Loader2
-} from "lucide-react";
-import { Button, NuovxLogo, Badge, Card, CardContent } from "@/components/ui";
+import { ArrowRight, MapPin, CheckCircle2, Send, X, AlertCircle, Loader2 } from "lucide-react";
+import { Button, Badge } from "@/components/ui";
 import { Footer } from "@/components/footer/Footer";
+import { getRecaptchaToken } from "@/lib/recaptcha-client";
 
 interface JobPosition {
   id: string;
@@ -39,7 +27,7 @@ const POSITIONS: JobPosition[] = [
     id: "robotics-engineer",
     title: "Senior Robotics Systems Engineer",
     dept: "Robotics",
-    location: "Bengaluru, India / Hybrid",
+    location: "Location and work arrangement to be confirmed",
     type: "Full-Time",
     experience: "4+ years",
     description:
@@ -55,7 +43,7 @@ const POSITIONS: JobPosition[] = [
     id: "cuda-acceleration",
     title: "CUDA & TensorRT Acceleration Specialist",
     dept: "Inference & AI",
-    location: "Bengaluru, India / Remote",
+    location: "Location and work arrangement to be confirmed",
     type: "Full-Time",
     experience: "3+ years",
     description:
@@ -71,11 +59,11 @@ const POSITIONS: JobPosition[] = [
     id: "vision-architect",
     title: "Principal Computer Vision Architect",
     dept: "Computer Vision",
-    location: "Remote / Hybrid",
+    location: "Location and work arrangement to be confirmed",
     type: "Full-Time",
     experience: "5+ years",
     description:
-      "Architect industrial video pipelines achieving 41+ FPS edge inference across 64 simultaneous camera streams for automated factory quality control.",
+      "Develop and evaluate image and video pipelines, with deployment considerations for cloud and edge environments.",
     requirements: [
       "Mastery of real-time object detection (YOLOv9, RT-DETR) and multi-object tracking",
       "Deep experience with NVIDIA DeepStream, GStreamer, and Jetson deployment",
@@ -87,11 +75,11 @@ const POSITIONS: JobPosition[] = [
     id: "k8s-distributed",
     title: "Distributed Systems & Kubernetes Engineer",
     dept: "Infrastructure",
-    location: "Napoli, Italy / Remote",
+    location: "Location and work arrangement to be confirmed",
     type: "Full-Time",
     experience: "4+ years",
     description:
-      "Scale our multi-tenant physical AI orchestration fabric across distributed cloud and edge nodes with 99.999% reliability SLA.",
+      "Develop cloud and edge infrastructure with monitoring, deployment automation, and workload-specific reliability goals.",
     requirements: [
       "Extensive experience with Kubernetes internals, custom CRDs, and KEDA scaling",
       "Production expertise with Apache Kafka event streaming and Redis clusters",
@@ -107,6 +95,20 @@ export default function CareersPage() {
   const [isApplying, setIsApplying] = React.useState(false);
   const [submitted, setSubmitted] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+
+  const applicationDialog = React.useRef<HTMLDialogElement>(null);
+
+  React.useEffect(() => {
+    if (!activeJob) return;
+    const dialog = applicationDialog.current;
+    dialog?.showModal();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      dialog?.close();
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [activeJob]);
 
   // Application form state
   const [appForm, setAppForm] = React.useState({
@@ -132,6 +134,7 @@ export default function CareersPage() {
     setError(null);
 
     try {
+      const recaptchaToken = await getRecaptchaToken("careers");
       const res = await fetch("/api/careers", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -139,6 +142,7 @@ export default function CareersPage() {
           job_id: activeJob.id,
           job_title: activeJob.title,
           ...appForm,
+          recaptchaToken,
         }),
       });
 
@@ -160,34 +164,9 @@ export default function CareersPage() {
   return (
     <div className="flex flex-col min-h-screen bg-white text-slate-900 selection:bg-accent/30 selection:text-white">
       {/* ── Top Navigation ── */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-2xl border-b border-border shadow-xs">
-        <div className="section-container flex items-center justify-between h-16 lg:h-[4.5rem]">
-          <div className="flex items-center gap-6">
-            <a href="/" className="flex items-center group py-1">
-              <NuovxLogo variant="light" size="sm" showTagline={false} />
-            </a>
-            <span className="h-4 w-px bg-border hidden sm:block" />
-            <a 
-              href="/" 
-              className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-text-muted hover:text-accent transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Back to Home
-            </a>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ai"
-              size="sm"
-              className="rounded-xl px-4 shadow-sm"
-              asChild
-            >
-              <a href="/contact">Contact Us</a>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
+      <main id="main-content" tabIndex={-1}>
+      <Breadcrumbs items={[{ name: "Careers" }]} />
 
       {/* ── Careers Hero ── */}
       <section className="relative py-20 lg:py-28 overflow-hidden bg-white border-b border-slate-200">
@@ -197,7 +176,7 @@ export default function CareersPage() {
 
         <div className="section-container relative z-10 text-center max-w-3xl mx-auto">
           <Badge variant="accent" size="md" className="mb-5 inline-flex">
-            CAREERS AT NOUVX · WE ARE HIRING
+            CAREERS AT NUOVX · WE ARE HIRING
           </Badge>
 
           <h1 className="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight mb-6 text-text-primary">
@@ -213,7 +192,7 @@ export default function CareersPage() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
-            {["Competitive Equity", "Access to DGX GPU Superclusters", "Global Mobility (IN / IT)", "Direct Engineering Impact"].map((item) => (
+            {["AI Engineering", "Computer Vision", "Robotics", "Cloud MLOps"].map((item) => (
               <span
                 key={item}
                 className="px-3.5 py-1.5 rounded-full text-xs font-mono border border-border bg-bg-card text-text-secondary flex items-center gap-1.5"
@@ -324,7 +303,8 @@ export default function CareersPage() {
       {/* ── Application Modal ── */}
       <AnimatePresence>
         {activeJob && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+          <dialog ref={applicationDialog} onCancel={() => setActiveJob(null)} aria-label={`Apply for ${activeJob.title}`}
+            className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl bg-transparent p-0 backdrop:bg-black/60 backdrop:backdrop-blur-sm">
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -333,13 +313,14 @@ export default function CareersPage() {
             >
               <button
                 onClick={() => setActiveJob(null)}
+                aria-label="Close application"
                 className="absolute top-5 right-5 p-2 rounded-xl text-text-muted hover:text-text-primary hover:bg-bg-secondary transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
 
               {submitted ? (
-                <div className="text-center py-8">
+                <div role="status" className="text-center py-8">
                   <div className="w-14 h-14 rounded-full bg-accent/20 border border-accent/40 flex items-center justify-center mx-auto mb-4 text-accent">
                     <CheckCircle2 className="w-8 h-8" />
                   </div>
@@ -372,7 +353,7 @@ export default function CareersPage() {
 
                   {/* Error Message */}
                   {error && (
-                    <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center gap-2 text-sm text-red-400">
+                    <div role="alert" className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center gap-2 text-sm text-red-400">
                       <AlertCircle className="w-4 h-4 flex-shrink-0" />
                       {error}
                     </div>
@@ -380,13 +361,14 @@ export default function CareersPage() {
 
                   <form onSubmit={handleSubmitApplication} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-mono text-text-secondary mb-1">
+                      <label htmlFor="application-full_name" className="block text-xs font-mono text-text-secondary mb-1">
                         Full Name *
                       </label>
                       <input
                         required
                         type="text"
-                        name="full_name"
+                        id="application-full_name"
+                        name="full_name" maxLength={120} autoComplete="name"
                         value={appForm.full_name}
                         onChange={handleAppChange}
                         placeholder="Ada Lovelace"
@@ -395,13 +377,14 @@ export default function CareersPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-mono text-text-secondary mb-1">
+                      <label htmlFor="application-email" className="block text-xs font-mono text-text-secondary mb-1">
                         Work Email *
                       </label>
                       <input
                         required
                         type="email"
-                        name="email"
+                        id="application-email"
+                        name="email" maxLength={254} autoComplete="email"
                         value={appForm.email}
                         onChange={handleAppChange}
                         placeholder="ada@domain.com"
@@ -410,13 +393,14 @@ export default function CareersPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-mono text-text-secondary mb-1">
+                      <label htmlFor="application-profile_url" className="block text-xs font-mono text-text-secondary mb-1">
                         GitHub / LinkedIn URL *
                       </label>
                       <input
                         required
                         type="url"
-                        name="profile_url"
+                        id="application-profile_url"
+                        name="profile_url" maxLength={2048} autoComplete="url"
                         value={appForm.profile_url}
                         onChange={handleAppChange}
                         placeholder="https://github.com/username"
@@ -425,12 +409,13 @@ export default function CareersPage() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-mono text-text-secondary mb-1">
+                      <label htmlFor="application-background" className="block text-xs font-mono text-text-secondary mb-1">
                         Brief Technical Background
                       </label>
                       <textarea
                         rows={3}
-                        name="background"
+                        id="application-background"
+                        name="background" maxLength={8000}
                         value={appForm.background}
                         onChange={handleAppChange}
                         placeholder="Briefly describe your experience with CUDA, ROS 2, or distributed systems..."
@@ -459,10 +444,11 @@ export default function CareersPage() {
                 </>
               )}
             </motion.div>
-          </div>
+          </dialog>
         )}
       </AnimatePresence>
 
+      </main>
       <Footer />
     </div>
   );

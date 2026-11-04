@@ -1,10 +1,10 @@
 "use client";
 
-import * as React from "react";
+
 import { motion } from "framer-motion";
 import { Zap, Eye, Bot, Server, Cpu, Network, Database, Globe, Layers, type LucideIcon } from "lucide-react";
-import { Card, CardContent, Badge } from "@/components/ui";
-import { cn } from "@/lib/utils";
+
+
 
 interface CapabilityCardProps {
   id: string;
@@ -16,7 +16,7 @@ interface CapabilityCardProps {
   index: number;
 }
 
-export function CapabilityCard({ id, title, description, icon: Icon, color, tags, index }: CapabilityCardProps) {
+export function CapabilityCard({ title, description, icon: Icon, color, tags, index }: CapabilityCardProps) {
   return (
     <motion.article
       whileHover={{ y: -6 }}

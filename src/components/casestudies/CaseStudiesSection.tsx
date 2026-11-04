@@ -1,112 +1,17 @@
 "use client";
 
-import * as React from "react";
-import { motion } from "framer-motion";
-import { 
-  Server, Eye, Bot, Database, Zap, Network, 
-  ArrowRight, CheckCircle, TrendingUp, BarChart2
-} from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, Badge } from "@/components/ui";
-import { cn } from "@/lib/utils";
 
-const CASE_STUDIES = [
-  {
-    id: "autonomous-monitoring",
-    number: "01",
-    category: "OPERATIONS",
-    title: "AUTONOMOUS MONITORING PLATFORM",
-    description: "Live infrastructure telemetry, model-backed anomaly detection, alerting, and operator dashboards for a global cloud provider.",
-    metrics: ["99.99% uptime", "40% faster MTTR", "10x alert reduction"],
-    technologies: ["Kubernetes", "Prometheus", "Grafana", "TensorFlow", "Kafka"],
-    outcomes: [
-      "Reduced incident response time from 45min to 12min",
-      "Automated 87% of routine operational tasks",
-      "Predictive scaling reduced cloud costs by 34%",
-    ],
-    icon: Server,
-    color: "#b45309",
-  },
-  {
-    id: "industrial-vision",
-    number: "02",
-    category: "COMPUTER VISION",
-    title: "INDUSTRIAL VISION INTELLIGENCE",
-    description: "Computer vision pipelines for detection, tracking, inspection, and real-time facility analytics across 47 manufacturing sites.",
-    metrics: ["41 FPS edge", "99.2% accuracy", "<50ms latency"],
-    technologies: ["YOLOv9", "TensorRT", "DeepSORT", "OpenCV", "Jetson Orin"],
-    outcomes: [
-      "Zero-defect quality inspection at 2000 parts/min",
-      "Real-time safety compliance monitoring",
-      "Predictive maintenance from visual anomalies",
-    ],
-    icon: Eye,
-    color: "#10b981",
-  },
-  {
-    id: "robotics-command",
-    number: "03",
-    category: "ROBOTICS",
-    title: "ROBOTICS COMMAND INTERFACE",
-    description: "ROS-compatible control surfaces, fleet telemetry, safety states, and hardware-system communication for autonomous warehouse fleet.",
-    metrics: ["200+ robots", "99.98% uptime", "<10ms control loop"],
-    technologies: ["ROS 2 Humble", "Fast DDS", "Nav2", "MoveIt 2", "Isaac Sim"],
-    outcomes: [
-      "3x throughput increase in fulfillment centers",
-      "Zero safety incidents in 18 months",
-      "Dynamic fleet rebalancing in real-time",
-    ],
-    icon: Bot,
-    color: "#d97706",
-  },
-  {
-    id: "predictive-infra",
-    number: "04",
-    category: "INFRASTRUCTURE",
-    title: "PREDICTIVE INFRAENGINE",
-    description: "Forecasting, queue health, capacity signals, automated escalation, and reliability analytics for multi-region deployment.",
-    metrics: ["99.999% SLA", "60% fewer incidents", "30% cost reduction"],
-    technologies: ["TimescaleDB", "Prophet", "KEDA", "ArgoCD", "Istio"],
-    outcomes: [
-      "Predicted 94% of capacity events 4hrs in advance",
-      "Automated scaling reduced over-provisioning",
-      "Chaos engineering integrated in CI/CD",
-    ],
-    icon: Database,
-    color: "#9a3412",
-  },
-  {
-    id: "smart-factory",
-    number: "05",
-    category: "INDUSTRIAL AI",
-    title: "SMART FACTORY INTELLIGENCE PLATFORM",
-    description: "Machine-state monitoring, production insights, robotics coordination, and automation triggers for discrete manufacturing.",
-    metrics: ["15% OEE improvement", "40% downtime reduction", "Real-time digital twin"],
-    technologies: ["OPC-UA", "MQTT", "InfluxDB", "Node-RED", "Digital Twin"],
-    outcomes: [
-      "Unified IT/OT data layer across 12 plants",
-      "Automated changeover reduced setup time 60%",
-      "Energy optimization saved $2.3M annually",
-    ],
-    icon: Zap,
-    color: "#f59e0b",
-  },
-  {
-    id: "realtime-analytics",
-    number: "06",
-    category: "DATA SYSTEMS",
-    title: "REAL-TIME ANALYTICS NETWORK",
-    description: "Streaming data architecture, live dashboards, data quality checks, and distributed processing for fintech platform.",
-    metrics: ["500K events/sec", "<100ms end-to-end", "99.99% data quality"],
-    technologies: ["Flink", "ClickHouse", "Kafka", "Redis", "WebSocket"],
-    outcomes: [
-      "Real-time fraud detection at 100K txn/sec",
-      "Sub-second regulatory reporting",
-      "Customer 360 updated in real-time",
-    ],
-    icon: Network,
-    color: "#78350f",
-  },
-];
+import { motion } from "framer-motion";
+import { Server, Eye, Bot, Database, Zap, Network, ArrowRight, CheckCircle } from "lucide-react";
+
+
+
+const CASE_STUDIES = [{id:"autonomous-monitoring",number:"01",category:"OPERATIONS",title:"INFRASTRUCTURE MONITORING",description:"Connect telemetry, anomaly signals, alerts, and operator dashboards in one operational workflow.",metrics:["Telemetry","Anomaly signals","Human review"],technologies:["Telemetry","Anomaly signals","Human review"],outcomes:["Collect signals from services and infrastructure","Evaluate anomalies before automated action","Route alerts with context for investigation"],icon:Server,color:"#b45309"},
+{id:"industrial-vision",number:"02",category:"COMPUTER VISION",title:"VISUAL INSPECTION WORKFLOW",description:"Use image models to flag visual patterns for inspection and review.",metrics:["Detection","Review","Edge inference"],technologies:["Detection","Review","Edge inference"],outcomes:["Prepare representative labeled images","Evaluate false alarms and missed detections","Connect model outputs to review tools"],icon:Eye,color:"#10b981"},
+{id:"robotics-command",number:"03",category:"ROBOTICS",title:"ROBOTICS COMMAND INTERFACE",description:"Connect robot telemetry, control interfaces, and operator workflows.",metrics:["Perception","Planning","Telemetry"],technologies:["Perception","Planning","Telemetry"],outcomes:["Integrate sensor and state information","Test behavior in simulation and staged trials","Define operator controls and system constraints"],icon:Bot,color:"#d97706"},
+{id:"predictive-infra",number:"04",category:"MACHINE LEARNING",title:"CAPACITY FORECASTING",description:"Explore forecasting and anomaly detection for infrastructure planning.",metrics:["Forecasting","Evaluation","Monitoring"],technologies:["Forecasting","Evaluation","Monitoring"],outcomes:["Establish a baseline from historical data","Compare predictions against observed outcomes","Monitor changing data patterns"],icon:Database,color:"#9a3412"},
+{id:"smart-factory",number:"05",category:"NLP",title:"ENTERPRISE KNOWLEDGE WORKFLOW",description:"Connect document processing, semantic retrieval, and source-grounded summaries.",metrics:["Extraction","Retrieval","Source context"],technologies:["Extraction","Retrieval","Source context"],outcomes:["Retain permissions from source documents","Evaluate answers against source material","Include review when confidence is limited"],icon:Zap,color:"#f59e0b"},
+{id:"realtime-analytics",number:"06",category:"CLOUD MLOPS",title:"MODEL DELIVERY PIPELINE",description:"Connect model evaluation, artifact versioning, deployment, and operational monitoring.",metrics:["Versioning","Deployment","Rollback"],technologies:["Versioning","Deployment","Rollback"],outcomes:["Track data and model versions","Validate releases against agreed criteria","Plan monitoring and rollback ownership"],icon:Network,color:"#78350f"}];
 
 export function CaseStudiesSection() {
   return (
@@ -126,17 +31,17 @@ export function CaseStudiesSection() {
         >
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-mono font-semibold uppercase tracking-wider bg-[#fef3c7]/80 border border-[#fde68a] text-[#92400e] shadow-xs mb-5">
             <span className="w-1.5 h-1.5 rounded-full bg-[#d97706] animate-pulse" />
-            Case Studies
+            Application Patterns
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold tracking-tight text-[#1c1917] mb-4">
-            ENTERPRISE DEPLOYMENTS,
+            ENTERPRISE APPLICATIONS,
             <br />
             <span className="bg-gradient-to-r from-[#1c1917] via-[#78350f] to-[#b45309] bg-clip-text text-transparent">
               DESIGNED AS SYSTEMS
             </span>
           </h2>
           <p className="text-[#78716c] text-base sm:text-lg leading-relaxed max-w-2xl mx-auto font-normal">
-            Production results and architecture breakdowns from mission-critical client implementations.
+            Illustrative engineering patterns for enterprise teams. These examples describe potential applications, not completed client projects or measured results.
           </p>
         </motion.div>
 
@@ -169,10 +74,9 @@ function CaseStudyCard({
   icon: Icon, 
   color 
 }: typeof CASE_STUDIES[0]) {
-  const [hovered, setHovered] = React.useState(false);
 
   return (
-    <div className="relative group h-full" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}>
+    <div className="relative group h-full">
       {/* Outer ambient glow */}
       <div
         className="absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-sm pointer-events-none"
@@ -228,7 +132,7 @@ function CaseStudyCard({
             <div className="mb-4">
               <h4 className="text-xs font-mono text-[#78350f] uppercase tracking-wider mb-2 flex items-center gap-1.5 font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: color }} />
-                TECHNOLOGIES
+                BUILDING BLOCKS
               </h4>
               <div className="flex flex-wrap gap-1.5">
                 {technologies.map((tech, i) => (
@@ -242,7 +146,7 @@ function CaseStudyCard({
             <details className="group/details">
               <summary className="flex items-center justify-between cursor-pointer list-none py-1">
                 <span className="text-sm font-semibold text-[#1c1917] group-hover/details:text-[#9a3412] transition-colors">
-                  KEY OUTCOMES
+                  IMPLEMENTATION CONSIDERATIONS
                 </span>
                 <ArrowRight className="w-4 h-4 text-slate-400 group-open/details:rotate-90 transition-transform" />
               </summary>

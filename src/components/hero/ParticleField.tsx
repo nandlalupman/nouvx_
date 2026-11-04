@@ -239,18 +239,13 @@ export function SystemMap({
   const hoveredNodeRef = React.useRef<string | null>(null);
   const timeRef = React.useRef(0);
 
-  const defaultNodes: NodeData[] = [
-    { id: "inference", label: "INFERENCE", position: [0, 0.8, 0], color: "#b45309", metric: "12ms", status: "nominal", connections: ["vision", "robotics", "infrastructure"] },
-    { id: "vision", label: "VISION", position: [-0.8, 0, 0.5], color: "#10b981", metric: "41 FPS", status: "nominal", connections: ["inference", "infrastructure"] },
-    { id: "robotics", label: "ROBOTICS", position: [0.8, 0, -0.5], color: "#d97706", metric: "76 FLEET", status: "nominal", connections: ["inference", "infrastructure"] },
-    { id: "infrastructure", label: "INFRASTRUCTURE", position: [0, -0.8, 0], color: "#78350f", metric: "99.98%", status: "nominal", connections: ["inference", "vision", "robotics", "security"] },
-    { id: "security", label: "SECURITY", position: [0, 0, 0.9], color: "#f59e0b", metric: "ACTIVE", status: "nominal", connections: ["infrastructure"] },
-  ];
-
   React.useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    const labels = new Map<THREE.Mesh, HTMLDivElement>();
+    const nodeMeshes = nodeMeshesRef.current;
+    const glowMeshes = glowMeshesRef.current;
     const scene = new THREE.Scene();
     sceneRef.current = scene;
 
@@ -301,7 +296,7 @@ export function SystemMap({
       labelDiv.style.cssText = "opacity: 0; white-space: nowrap;";
       labelDiv.textContent = `${node.label} • ${node.metric}`;
       canvas.parentElement?.appendChild(labelDiv);
-      (mesh as any).labelElement = labelDiv;
+      labels.set(mesh, labelDiv);
     });
 
     if (showConnections) {
@@ -355,8 +350,8 @@ export function SystemMap({
 
     const updateLabelPositions = () => {
       if (!cameraRef.current || !rendererRef.current) return;
-      nodeMeshesRef.current.forEach((mesh, nodeId) => {
-        const labelEl = (mesh as any).labelElement;
+      nodeMeshes.forEach((mesh) => {
+        const labelEl = labels.get(mesh);
         if (!labelEl) return;
         
         const vector = new THREE.Vector3();
@@ -458,8 +453,8 @@ export function SystemMap({
       if (interactive) window.removeEventListener("mousemove", handleMouseMove);
       if (animationIdRef.current) cancelAnimationFrame(animationIdRef.current);
       
-      nodeMeshesRef.current.forEach((mesh) => {
-        const labelEl = (mesh as any).labelElement;
+      nodeMeshes.forEach((mesh) => {
+        const labelEl = labels.get(mesh);
         labelEl?.remove();
         mesh.geometry.dispose();
         const material = mesh.material as THREE.Material | THREE.Material[];
@@ -470,7 +465,7 @@ export function SystemMap({
         }
       });
       
-      glowMeshesRef.current.forEach((mesh) => {
+      glowMeshes.forEach((mesh) => {
         mesh.geometry.dispose();
         const material = mesh.material as THREE.Material | THREE.Material[];
         if (Array.isArray(material)) {
@@ -566,7 +561,6 @@ export function GlitchText({
   speed?: number;
 }) {
   const [glitch, setGlitch] = React.useState(false);
-  const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
 
   React.useEffect(() => {
     const interval = setInterval(() => {

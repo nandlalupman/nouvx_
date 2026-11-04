@@ -1,0 +1,131 @@
+.nx-hero-hero {
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+}
+.nx-hero-feature {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #080b0e;
+  color: #fff;
+}
+.nx-hero-container, .nx-hero-solutionGrid {
+  width: min(100% - 120px, 1280px);
+  margin-inline: auto;
+}
+.nx-hero-visual {
+  position: absolute;
+  inset: 0 0 0 34%;
+  z-index: -1;
+}
+.nx-hero-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #080b0e 0%, rgba(8,11,14,.92) 8%, rgba(8,11,14,.35) 36%, rgba(8,11,14,0) 70%),
+    linear-gradient(0deg, rgba(8,11,14,.4), transparent 45%);
+}
+.nx-hero-image {
+  object-fit: cover;
+  object-position: center;
+}
+.nx-hero-content {
+  max-width: 560px;
+  padding-block: 106px 116px;
+}
+.nx-hero-eyebrow {
+  margin-bottom: 23px;
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 600;
+  color: #d4d9de;
+}
+.nx-hero-title {
+  margin: 0;
+  color: #fff;
+  font-family: inherit;
+  font-size: clamp(42px, 4.4vw, 62px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.nx-hero-description {
+  max-width: 450px;
+  margin-top: 27px;
+  color: #d3d6d9;
+  font-size: 18px;
+  line-height: 1.65;
+}
+.nx-hero-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 28px;
+  margin-top: 34px;
+}
+.nx-hero-primary, .nx-hero-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color .18s, color .18s;
+}
+.nx-hero-primary {
+  padding: 12px 25px;
+  border-radius: 2px;
+  background: #54ded4;
+  color: #07191b;
+}
+.nx-hero-primary:hover { background: #8aece5; }
+.nx-hero-secondary { gap: 6px; color: #fff; }
+.nx-hero-secondary:hover { text-decoration: underline; text-underline-offset: 5px; }
+.nx-hero-hero a:focus-visible { outline: 2px solid #54ded4; outline-offset: 5px; }
+.nx-hero-solutions {
+  background: #f4f5f6;
+  border-bottom: 1px solid #e1e4e7;
+}
+.nx-hero-solutionGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.nx-hero-solution {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 29px 28px;
+  border-right: 1px solid #dedfe2;
+  transition: background-color .18s;
+}
+.nx-hero-solution:first-child { padding-left: 0; }
+.nx-hero-solution:last-child { border-right: 0; padding-right: 0; }
+.nx-hero-solution:hover { background: #e9ecee; }
+.nx-hero-solution h2 { font-family: inherit; font-size: 17px; font-weight: 600; color: #171b20; letter-spacing: -.015em; }
+.nx-hero-solution p { margin-top: 6px; font-size: 13px; line-height: 1.5; color: #626970; }
+.nx-hero-solution svg { flex-shrink: 0; color: #383f45; }
+@media (min-width: 1600px) { .nx-hero-content { padding-block: 125px 135px; } }
+@media (max-width: 1023px) {
+  .nx-hero-container, .nx-hero-solutionGrid { width: calc(100% - 64px); }
+  .nx-hero-content { max-width: 490px; padding-block: 86px 96px; }
+  .nx-hero-title { font-size: 51px; }
+  .nx-hero-visual { left: 30%; opacity: .75; }
+  .nx-hero-solution { padding: 24px 18px; }
+}
+@media (max-width: 767px) {
+  .nx-hero-container, .nx-hero-solutionGrid { width: calc(100% - 40px); }
+  .nx-hero-content { padding-block: 46px 260px; max-width: 100%; }
+  .nx-hero-eyebrow { max-width: 30ch; margin-bottom: 18px; font-size: 13px; }
+  .nx-hero-title { max-width: 15ch; font-size: clamp(36px, 7.5vw, 48px); }
+  .nx-hero-description { margin-top: 21px; max-width: 38ch; font-size: 16px; line-height: 1.65; }
+  .nx-hero-actions { margin-top: 27px; gap: 12px 24px; }
+  .nx-hero-primary, .nx-hero-secondary { font-size: 14px; }
+  .nx-hero-visual { inset: auto 0 0; height: 240px; opacity: 1; }
+  .nx-hero-visual::after { background: linear-gradient(180deg, #080b0e, rgba(8,11,14,.08) 45%, rgba(8,11,14,.1)); }
+  .nx-hero-image { object-position: center 45%; }
+  .nx-hero-solutionGrid { grid-template-columns: 1fr; }
+  .nx-hero-solution, .nx-hero-solution:first-child, .nx-hero-solution:last-child { padding: 21px 0; border-right: 0; border-bottom: 1px solid #dedfe2; }
+  .nx-hero-solution:last-child { border-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nx-hero-hero a { transition: none; }
+}

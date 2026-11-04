@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { readJsonObject, apiError } from "@/lib/api";
+import { campaignFields, uuidField, ValidationError } from "@/lib/validation";
 
 /** GET all campaigns (admin — includes inactive) */
-export async function GET(request: NextRequest) {
+export async function GET() {
   try {
     const supabase = await createServerSupabaseClient();
     
@@ -22,8 +24,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ data }, { status: 200 });
   } catch (err) {
-    console.error("Admin campaigns GET error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return apiError(err, "Admin campaign request failed");
   }
 }
 
@@ -37,27 +38,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { title, description, image_url, link_url, link_text, badge_text, is_active, display_location, start_date, end_date } = body;
-
-    if (!title) {
-      return NextResponse.json({ error: "Title is required" }, { status: 400 });
-    }
+    const fields = campaignFields(await readJsonObject(request));
 
     const { data, error } = await supabase
       .from("campaigns")
-      .insert({
-        title,
-        description: description || "",
-        image_url: image_url || null,
-        link_url: link_url || null,
-        link_text: link_text || "Learn More",
-        badge_text: badge_text || "NEW",
-        is_active: is_active ?? true,
-        display_location: display_location || "banner",
-        start_date: start_date || null,
-        end_date: end_date || null,
-      })
+      .insert({ ...fields, title: fields.title! })
       .select()
       .single();
 
@@ -68,8 +53,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ data }, { status: 201 });
   } catch (err) {
-    console.error("Admin campaigns POST error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return apiError(err, "Admin campaign request failed");
   }
 }
 
@@ -83,11 +67,15 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { id, ...updates } = body;
-
-    if (!id) {
-      return NextResponse.json({ error: "Campaign id is required" }, { status: 400 });
+    const body = await readJsonObject(request);
+    const id = uuidField(body.id);
+    const updates = campaignFields(body, true);
+    if ("start_date" in updates || "end_date" in updates) {
+      const { data: current, error } = await supabase.from("campaigns").select("start_date, end_date").eq("id", id).single();
+      if (error || !current) return NextResponse.json({ error: "Campaign not found" }, { status: 404 });
+      const start = updates.start_date === undefined ? current.start_date : updates.start_date;
+      const end = updates.end_date === undefined ? current.end_date : updates.end_date;
+      if (start && end && start > end) throw new ValidationError("Campaign end date must follow its start date.");
     }
 
     const { data, error } = await supabase
@@ -103,8 +91,7 @@ export async function PATCH(request: NextRequest) {
 
     return NextResponse.json({ data }, { status: 200 });
   } catch (err) {
-    console.error("Admin campaigns PATCH error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return apiError(err, "Admin campaign request failed");
   }
 }
 
@@ -119,7 +106,7 @@ export async function DELETE(request: NextRequest) {
     }
 
     const url = new URL(request.url);
-    const id = url.searchParams.get("id");
+    const id = uuidField(url.searchParams.get("id"));
 
     if (!id) {
       return NextResponse.json({ error: "Campaign id is required" }, { status: 400 });
@@ -136,7 +123,6 @@ export async function DELETE(request: NextRequest) {
 
     return NextResponse.json({ success: true }, { status: 200 });
   } catch (err) {
-    console.error("Admin campaigns DELETE error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return apiError(err, "Admin campaign request failed");
   }
 }

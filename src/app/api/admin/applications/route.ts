@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import type { CareerApplication } from "@/lib/supabase/types";
+import { readJsonObject, apiError } from "@/lib/api";
+import { enumField, pagination, uuidField } from "@/lib/validation";
+
+const statuses: readonly CareerApplication["status"][] = ["new", "screening", "interview", "offered", "rejected"];
 
 /** GET all applications (admin only) */
 export async function GET(request: NextRequest) {
@@ -13,9 +18,7 @@ export async function GET(request: NextRequest) {
 
     const url = new URL(request.url);
     const status = url.searchParams.get("status");
-    const page = parseInt(url.searchParams.get("page") || "1");
-    const limit = parseInt(url.searchParams.get("limit") || "20");
-    const offset = (page - 1) * limit;
+    const { page, limit, offset } = pagination(url.searchParams);
 
     let query = supabase
       .from("career_applications")
@@ -24,7 +27,7 @@ export async function GET(request: NextRequest) {
       .range(offset, offset + limit - 1);
 
     if (status && status !== "all") {
-      query = query.eq("status", status as any);
+      query = query.eq("status", enumField(status, statuses));
     }
 
     const { data, error, count } = await query;
@@ -35,8 +38,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ data, count, page, limit }, { status: 200 });
   } catch (err) {
-    console.error("Admin applications API error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return apiError(err, "Admin applications request failed");
   }
 }
 
@@ -50,12 +52,9 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { id, status } = body;
-
-    if (!id || !status) {
-      return NextResponse.json({ error: "id and status are required" }, { status: 400 });
-    }
+    const body = await readJsonObject(request);
+    const id = uuidField(body.id);
+    const status = enumField(body.status, statuses);
 
     const { data, error } = await supabase
       .from("career_applications")
@@ -70,7 +69,6 @@ export async function PATCH(request: NextRequest) {
 
     return NextResponse.json({ data }, { status: 200 });
   } catch (err) {
-    console.error("Admin applications PATCH error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return apiError(err, "Admin applications request failed");
   }
 }

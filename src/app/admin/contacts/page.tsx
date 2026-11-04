@@ -1,58 +1,22 @@
 "use client";
 
 import * as React from "react";
-import {
-  MessageSquare,
-  Search,
-  Filter,
-  Mail,
-  Building2,
-  Clock,
-  ExternalLink,
-  CheckCircle2,
-  Loader2,
-  ChevronDown,
-  X,
-  User,
-  Calendar,
-  AlertCircle,
-  Copy,
-  Check,
-} from "lucide-react";
+import { useAdminCollection } from "@/lib/useAdminCollection";
+import { MessageSquare, Search, Mail, Building2, Clock, Loader2, ChevronDown, X, User, Calendar, Copy, Check } from "lucide-react";
 import type { ContactSubmission } from "@/lib/supabase/types";
 
 const STATUS_OPTIONS: ContactSubmission["status"][] = ["new", "reviewed", "contacted", "closed"];
 
 export default function AdminContactsPage() {
-  const [contacts, setContacts] = React.useState<ContactSubmission[]>([]);
-  const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
   const [selectedContact, setSelectedContact] = React.useState<ContactSubmission | null>(null);
   const [updatingId, setUpdatingId] = React.useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = React.useState(false);
 
-  const fetchContacts = React.useCallback(async () => {
-    try {
-      setLoading(true);
-      const url = statusFilter === "all" 
-        ? "/api/admin/contacts?limit=50" 
-        : `/api/admin/contacts?status=${statusFilter}&limit=50`;
-      const res = await fetch(url);
-      const json = await res.json();
-      if (json.data) {
-        setContacts(json.data);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }, [statusFilter]);
+  const { data: contacts, setData: setContacts, loading, error: loadError, reload: fetchContacts } = useAdminCollection<ContactSubmission>(`/api/admin/contacts?status=${statusFilter}&limit=200`);
+  const [actionError, setActionError] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    fetchContacts();
-  }, [fetchContacts]);
 
   const handleStatusChange = async (id: string, newStatus: ContactSubmission["status"]) => {
     try {
@@ -62,6 +26,11 @@ export default function AdminContactsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status: newStatus }),
       });
+      if (!res.ok) {
+        const response = await res.json();
+        throw new Error(response.error || "Unable to save this change.");
+      }
+      setActionError(null);
       if (res.ok) {
         setContacts((prev) =>
           prev.map((c) => (c.id === id ? { ...c, status: newStatus } : c))
@@ -71,7 +40,7 @@ export default function AdminContactsPage() {
         }
       }
     } catch (e) {
-      console.error("Failed to update status", e);
+      setActionError(e instanceof Error ? e.message : "Unable to save this change.");
     } finally {
       setUpdatingId(null);
     }
@@ -124,6 +93,12 @@ export default function AdminContactsPage() {
 
   return (
     <div className="space-y-6">
+      {(loadError || actionError) && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-sm text-red-200">
+          <span>{actionError || loadError}</span>
+          <button type="button" onClick={() => { setActionError(null); fetchContacts(); }} className="rounded-lg border border-red-300/40 px-3 py-2 hover:bg-red-500/20">Try again</button>
+        </div>
+      )}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -252,7 +227,7 @@ export default function AdminContactsPage() {
                     <td className="py-4 px-5 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-2">
                         <a
-                          href={`mailto:${item.email}?subject=RE: NOUVX Inquiry — ${encodeURIComponent(
+                          href={`mailto:${item.email}?subject=RE: NUOVX Inquiry — ${encodeURIComponent(
                             item.company
                           )}`}
                           className="p-1.5 rounded-lg text-[#5a5550] hover:text-[#d97706] hover:bg-[#251f1a] transition-colors"
@@ -389,7 +364,7 @@ export default function AdminContactsPage() {
                   Close
                 </button>
                 <a
-                  href={`mailto:${selectedContact.email}?subject=RE: NOUVX Inquiry — ${encodeURIComponent(
+                  href={`mailto:${selectedContact.email}?subject=RE: NUOVX Inquiry — ${encodeURIComponent(
                     selectedContact.company
                   )}`}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-white bg-gradient-to-r from-[#b45309] to-[#d97706] hover:opacity-90 transition-opacity flex items-center gap-2"

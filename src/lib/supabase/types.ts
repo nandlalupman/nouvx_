@@ -10,7 +10,7 @@ export type Json =
   | { [key: string]: Json | undefined }
   | Json[];
 
-export interface ContactSubmission {
+export type ContactSubmission = {
   id: string;
   full_name: string;
   email: string;
@@ -20,9 +20,9 @@ export interface ContactSubmission {
   requirements: string;
   status: "new" | "reviewed" | "contacted" | "closed";
   created_at: string;
-}
+};
 
-export interface CareerApplication {
+export type CareerApplication = {
   id: string;
   job_id: string;
   job_title: string;
@@ -32,16 +32,16 @@ export interface CareerApplication {
   background: string;
   status: "new" | "screening" | "interview" | "offered" | "rejected";
   created_at: string;
-}
+};
 
-export interface NewsletterSubscription {
+export type NewsletterSubscription = {
   id: string;
   email: string;
   source: string;
   created_at: string;
-}
+};
 
-export interface Campaign {
+export type Campaign = {
   id: string;
   title: string;
   description: string;
@@ -55,7 +55,7 @@ export interface Campaign {
   end_date: string | null;
   created_at: string;
   updated_at: string;
-}
+};
 
 export type GenericRelationship = {
   foreignKeyName: string;
@@ -170,24 +170,10 @@ export interface Database {
         };
         Relationships: GenericRelationship[];
       };
-      [key: string]: {
-        Row: any;
-        Insert: any;
-        Update: any;
-        Relationships: any[];
-      };
     };
-    Views: {
-      [key: string]: {
-        Row: any;
-        Relationships: any[];
-      };
-    };
-    Functions: {
-      [key: string]: {
-        Args: any;
-        Returns: any;
-      };
-    };
+    Views: Record<never, never>;
+    Functions: Record<never, never>;
+    Enums: Record<never, never>;
+    CompositeTypes: Record<never, never>;
   };
 }

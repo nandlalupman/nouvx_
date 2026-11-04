@@ -1,43 +1,18 @@
 "use client";
 
 import * as React from "react";
-import {
-  Mail,
-  Search,
-  Download,
-  Loader2,
-  Calendar,
-  Copy,
-  Check,
-  CheckCircle2,
-  Users,
-} from "lucide-react";
+import { useAdminCollection } from "@/lib/useAdminCollection";
+import { csvCell } from "@/lib/csv";
+import { Mail, Search, Download, Loader2, Copy, Check, Users } from "lucide-react";
 import type { NewsletterSubscription } from "@/lib/supabase/types";
 
 export default function AdminSubscribersPage() {
-  const [subscribers, setSubscribers] = React.useState<NewsletterSubscription[]>([]);
-  const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = React.useState("");
   const [copiedEmail, setCopiedEmail] = React.useState<string | null>(null);
 
-  const fetchSubscribers = React.useCallback(async () => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/admin/subscribers?limit=200");
-      const json = await res.json();
-      if (json.data) {
-        setSubscribers(json.data);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const { data: subscribers, loading, error: loadError, reload: fetchSubscribers } = useAdminCollection<NewsletterSubscription>("/api/admin/subscribers?limit=200");
+  const [actionError, setActionError] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    fetchSubscribers();
-  }, [fetchSubscribers]);
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);
@@ -49,7 +24,7 @@ export default function AdminSubscribersPage() {
     if (subscribers.length === 0) return;
     const headers = "id,email,source,created_at\n";
     const rows = subscribers
-      .map((s) => `"${s.id}","${s.email}","${s.source}","${s.created_at}"`)
+      .map((s) => [s.id, s.email, s.source, s.created_at].map(csvCell).join(","))
       .join("\n");
     const blob = new Blob([headers + rows], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -59,6 +34,7 @@ export default function AdminSubscribersPage() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   const filtered = subscribers.filter((s) =>
@@ -81,6 +57,12 @@ export default function AdminSubscribersPage() {
 
   return (
     <div className="space-y-6">
+      {(loadError || actionError) && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-sm text-red-200">
+          <span>{actionError || loadError}</span>
+          <button type="button" onClick={() => { setActionError(null); fetchSubscribers(); }} className="rounded-lg border border-red-300/40 px-3 py-2 hover:bg-red-500/20">Try again</button>
+        </div>
+      )}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

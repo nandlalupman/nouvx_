@@ -1,9 +1,10 @@
 "use client";
 
-import * as React from "react";
+
 import { motion } from "framer-motion";
-import { ArrowRight, Mail, MapPin, Clock, Shield, Zap, Network, Bot, CheckCircle2, Sparkles } from "lucide-react";
+import { ArrowRight, Mail, Phone, Clock, MapPin, Shield, Zap, Network, Bot, CheckCircle2, Sparkles } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
+import { contactEmail, contactPhoneDisplay, contactPhoneHref, companyLocation } from "@/lib/site";
 
 const PROCESS_STEPS = [
   { number: "01", title: "Discovery",    description: "System requirements, constraints, and operational context analysis.", color: "#b45309" },
@@ -13,15 +14,15 @@ const PROCESS_STEPS = [
 ];
 
 const CONTACT_INFO = [
-  { icon: Mail,    label: "Email",       value: "contact@nouvx.com",                       href: "mailto:contact@nouvx.com" },
-  { icon: MapPin,  label: "India",       value: "Bengaluru, Karnataka",                    href: "#" },
-  { icon: MapPin,  label: "Italy",       value: "Napoli, Italy",                           href: "#" },
-  { icon: Clock,   label: "Response",    value: "Engineering review within 1 business day", href: "#" },
+  { icon: MapPin, label: "Location", value: companyLocation, href: null },
+  { icon: Mail, label: "Email", value: contactEmail, href: `mailto:${contactEmail}` },
+  { icon: Phone, label: "Phone", value: contactPhoneDisplay, href: contactPhoneHref },
+  { icon: Clock,   label: "Response",    value: "Share your requirements for review", href: null },
 ];
 
 const FOCUS_AREAS = [
   { icon: Shield,  label: "Security",      desc: "Zero-trust, encryption, compliance",    color: "#ef4444" },
-  { icon: Zap,     label: "Reliability",   desc: "99.999% uptime, chaos engineering",    color: "#d97706" },
+  { icon: Zap,     label: "Reliability",   desc: "Monitoring, recovery, and testing",    color: "#d97706" },
   { icon: Network, label: "Autonomy",      desc: "Self-healing, adaptive systems",        color: "#b45309" },
   { icon: Bot,     label: "Intelligence",  desc: "AI-native, model-driven ops",           color: "#9a3412" },
 ];
@@ -47,7 +48,7 @@ export function CTASection() {
           className="max-w-3xl mx-auto text-center mb-16"
         >
           <Badge variant="accent" size="md" dot animate className="mb-5 inline-flex">
-            Engage NOUVX
+            Engage NUOVX
           </Badge>
           <h2 className="section-title mb-5">
             Build the Next Generation of
@@ -184,9 +185,11 @@ export function CTASection() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="text-[10px] font-mono text-text-muted uppercase tracking-widest">{info.label}</p>
-                    <a href={info.href} className="text-sm text-text-primary hover:text-accent transition-colors mt-0.5 block font-medium truncate">
-                      {info.value}
-                    </a>
+                    {info.href ? (
+                      <a href={info.href} className="mt-0.5 block break-words text-sm font-medium text-text-primary hover:text-accent">{info.value}</a>
+                    ) : (
+                      <p className="mt-0.5 text-sm font-medium text-text-primary">{info.value}</p>
+                    )}
                   </div>
                 </motion.div>
               ))}

@@ -1,25 +1,11 @@
 "use client";
 
 import * as React from "react";
-import {
-  Megaphone,
-  Plus,
-  Trash2,
-  ExternalLink,
-  Loader2,
-  Calendar,
-  X,
-  Sparkles,
-  CheckCircle2,
-  AlertCircle,
-  Eye,
-  ArrowRight,
-} from "lucide-react";
+import { useAdminCollection } from "@/lib/useAdminCollection";
+import { Megaphone, Plus, Trash2, ExternalLink, Loader2, X, Sparkles, AlertCircle, ArrowRight } from "lucide-react";
 import type { Campaign } from "@/lib/supabase/types";
 
 export default function AdminCampaignsPage() {
-  const [campaigns, setCampaigns] = React.useState<Campaign[]>([]);
-  const [loading, setLoading] = React.useState(true);
   const [isModalOpen, setIsModalOpen] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
   const [deletingId, setDeletingId] = React.useState<string | null>(null);
@@ -35,24 +21,9 @@ export default function AdminCampaignsPage() {
   const [formActive, setFormActive] = React.useState(true);
   const [formError, setFormError] = React.useState<string | null>(null);
 
-  const fetchCampaigns = React.useCallback(async () => {
-    try {
-      setLoading(true);
-      const res = await fetch("/api/admin/campaigns");
-      const json = await res.json();
-      if (json.data) {
-        setCampaigns(json.data);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const { data: campaigns, setData: setCampaigns, loading, error: loadError, reload: fetchCampaigns } = useAdminCollection<Campaign>("/api/admin/campaigns");
+  const [actionError, setActionError] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    fetchCampaigns();
-  }, [fetchCampaigns]);
 
   const handleToggleActive = async (campaign: Campaign) => {
     try {
@@ -62,13 +33,18 @@ export default function AdminCampaignsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: campaign.id, is_active: !campaign.is_active }),
       });
+      if (!res.ok) {
+        const response = await res.json();
+        throw new Error(response.error || "Unable to save this change.");
+      }
+      setActionError(null);
       if (res.ok) {
         setCampaigns((prev) =>
           prev.map((c) => (c.id === campaign.id ? { ...c, is_active: !c.is_active } : c))
         );
       }
     } catch (e) {
-      console.error("Toggle campaign failed", e);
+      setActionError(e instanceof Error ? e.message : "Unable to save this change.");
     } finally {
       setTogglingId(null);
     }
@@ -81,11 +57,16 @@ export default function AdminCampaignsPage() {
       const res = await fetch(`/api/admin/campaigns?id=${id}`, {
         method: "DELETE",
       });
+      if (!res.ok) {
+        const response = await res.json();
+        throw new Error(response.error || "Unable to save this change.");
+      }
+      setActionError(null);
       if (res.ok) {
         setCampaigns((prev) => prev.filter((c) => c.id !== id));
       }
     } catch (e) {
-      console.error("Delete campaign failed", e);
+      setActionError(e instanceof Error ? e.message : "Unable to save this change.");
     } finally {
       setDeletingId(null);
     }
@@ -138,6 +119,12 @@ export default function AdminCampaignsPage() {
 
   return (
     <div className="space-y-6">
+      {(loadError || actionError) && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-sm text-red-200">
+          <span>{actionError || loadError}</span>
+          <button type="button" onClick={() => { setActionError(null); fetchCampaigns(); }} className="rounded-lg border border-red-300/40 px-3 py-2 hover:bg-red-500/20">Try again</button>
+        </div>
+      )}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -332,7 +319,7 @@ export default function AdminCampaignsPage() {
                 <input
                   type="text"
                   required
-                  placeholder="e.g. NOUVX Physical AI Engine 2.0 Released"
+                  placeholder="e.g. NUOVX Physical AI Engine 2.0 Released"
                   value={formTitle}
                   onChange={(e) => setFormTitle(e.target.value)}
                   className="w-full bg-[#0e0c0a] border border-[#1e1b18] focus:border-[#d97706]/50 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-[#5a5550] outline-none"
@@ -373,7 +360,7 @@ export default function AdminCampaignsPage() {
                   </label>
                   <select
                     value={formLocation}
-                    onChange={(e) => setFormLocation(e.target.value as any)}
+                    onChange={(e) => setFormLocation(e.target.value as Campaign["display_location"])}
                     className="w-full bg-[#0e0c0a] border border-[#1e1b18] focus:border-[#d97706]/50 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none cursor-pointer"
                   >
                     <option value="banner">Top Banner</option>

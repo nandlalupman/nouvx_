@@ -1,65 +1,22 @@
 "use client";
 
-import * as React from "react";
+import { companyDescription, coreServices } from "@/lib/site";
+import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
+import { SiteHeader } from "@/components/navigation/SiteHeader";
+
+
 import { motion } from "framer-motion";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Sparkles,
-  Shield,
-  Zap,
-  Network,
-  Bot,
-  Eye,
-  Cpu,
-  Globe,
-  Users,
-  Target,
-  Award,
-  CheckCircle2,
-  Heart,
-} from "lucide-react";
-import { Button, NuovxLogo, Badge } from "@/components/ui";
+import { ArrowRight, Sparkles, Shield, Zap, Network, Bot, Eye, Cpu, Globe, Users, Target, Heart } from "lucide-react";
+import { Button, Badge } from "@/components/ui";
 import { Footer } from "@/components/footer/Footer";
 
-const STATS = [
-  { value: "200+", label: "Active Robot Fleet" },
-  { value: "99.999%", label: "Platform Reliability" },
-  { value: "47", label: "Global Deployments" },
-  { value: "12ms", label: "P99 Inference Latency" },
-];
+const STATS = [{value:"AI & ML",label:"Intelligent systems"},{value:"Vision",label:"Visual understanding"},{value:"Robotics",label:"Physical systems"},{value:"MLOps",label:"Cloud operations"}];
 
 const TIMELINE = [
-  {
-    year: "2022",
-    title: "Foundation",
-    description: "NUOVX founded with the mission to bridge AI research and physical-world systems engineering.",
-    color: "#b45309",
-  },
-  {
-    year: "2023",
-    title: "First Fleet Deployment",
-    description: "Deployed autonomous mobile robot fleet in a 100K sqft warehouse with zero safety incidents.",
-    color: "#10b981",
-  },
-  {
-    year: "2024",
-    title: "Vision Intelligence Platform",
-    description: "Launched VisionGrid — 41 FPS edge inference for industrial quality inspection across 47 facilities.",
-    color: "#d97706",
-  },
-  {
-    year: "2025",
-    title: "Enterprise NIM Fabric",
-    description: "Production-grade NVIDIA NIM microservice fabric with 99.999% SLA and active-active DR.",
-    color: "#9a3412",
-  },
-  {
-    year: "2026",
-    title: "Global Scale",
-    description: "Operating across India and Europe with 200+ autonomous agents, DGX clusters, and sovereign AI infrastructure.",
-    color: "#f59e0b",
-  },
+{year:"01",title:"Understand the problem",description:"Define the workflow, data requirements, constraints, and criteria for success.",color:"#b45309"},
+{year:"02",title:"Design the system",description:"Connect model choices, application interfaces, deployment requirements, and evaluation plans.",color:"#10b981"},
+{year:"03",title:"Build and evaluate",description:"Develop a working implementation and assess it against representative data and operating conditions.",color:"#d97706"},
+{year:"04",title:"Prepare for operation",description:"Plan monitoring, documentation, updates, and ownership with the team operating the system.",color:"#9a3412"},
 ];
 
 const VALUES = [
@@ -84,7 +41,7 @@ const VALUES = [
   {
     icon: Zap,
     title: "Obsessive Performance",
-    description: "Sub-millisecond latencies, 41 FPS vision pipelines, 480K req/s throughput — we push hardware to its limits.",
+    description: "Measure latency, throughput, and resource use against the needs of each workload.",
     color: "#f59e0b",
   },
   {
@@ -114,38 +71,14 @@ export default function AboutPage() {
   return (
     <div className="flex flex-col min-h-screen bg-white text-slate-900 selection:bg-accent/30 selection:text-white">
       {/* ── Header ── */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-2xl border-b border-border shadow-xs">
-        <div className="section-container flex items-center justify-between h-16 lg:h-[4.5rem]">
-          <div className="flex items-center gap-6">
-            <a href="/" className="flex items-center group py-1">
-              <NuovxLogo variant="light" size="sm" showTagline={false} />
-            </a>
-            <span className="h-4 w-px bg-border hidden sm:block" />
-            <a
-              href="/"
-              className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-text-muted hover:text-accent transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Back to Home
-            </a>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ai"
-              size="sm"
-              className="rounded-xl px-4 shadow-sm"
-              asChild
-            >
-              <a href="/contact">Contact Us</a>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
+      <main id="main-content" tabIndex={-1} className="overflow-x-clip">
+      <Breadcrumbs items={[{ name: "About" }]} />
 
       {/* ── Hero ── */}
       <section className="relative py-20 lg:py-28 overflow-hidden bg-white border-b border-slate-200">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[radial-gradient(ellipse,rgba(99,102,241,0.14)_0%,transparent_70%)]" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[radial-gradient(ellipse,rgba(180,83,9,0.14)_0%,transparent_70%)]" />
         </div>
 
         <div className="section-container relative z-10 text-center max-w-4xl mx-auto">
@@ -161,8 +94,7 @@ export default function AboutPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-text-secondary leading-relaxed max-w-2xl mx-auto mb-10">
-            NUOVX is a systems engineering company specializing in sovereign AI infrastructure,
-            autonomous robotics platforms, and real-time computer vision for industrial-scale operations.
+            {companyDescription}
           </p>
 
           {/* Stats */}
@@ -206,9 +138,7 @@ export default function AboutPage() {
                 in mission-critical environments — from warehouse floors to manufacturing plants.
               </p>
               <p className="text-text-secondary leading-relaxed mb-8">
-                Every line of code we ship runs in production. Every system we architect is designed
-                for zero-downtime operations. We don&apos;t build prototypes — we build infrastructure
-                that companies bet their operations on.
+                {coreServices}
               </p>
               <div className="flex flex-wrap gap-2">
                 {TEAM_CAPABILITIES.map((cap) => (
@@ -244,12 +174,12 @@ export default function AboutPage() {
 
               <div className="space-y-5">
                 {[
-                  { q: "What do we build?", a: "Sovereign physical AI infrastructure — from GPU-accelerated inference engines to autonomous robot fleets." },
-                  { q: "How do we build?", a: "Production-first. Every system is designed for 99.999% uptime with observability, auto-healing, and chaos engineering baked in." },
+                  { q: "What do we build?", a: "Enterprise solutions across AI, computer vision, machine learning, NLP, robotics, and Cloud MLOps." },
+                  { q: "How do we build?", a: "Define requirements, evaluate models and software, and plan deployment and monitoring for the intended environment." },
                   { q: "Who do we build for?", a: "Enterprise teams operating at the intersection of AI, robotics, industrial automation, and edge computing." },
                 ].map((item) => (
                   <div key={item.q} className="p-4 rounded-xl bg-bg-secondary/80 border border-border">
-                    <h4 className="text-sm font-bold text-text-primary mb-1">{item.q}</h4>
+                    <h3 className="text-sm font-bold text-text-primary mb-1">{item.q}</h3>
                     <p className="text-sm text-text-secondary leading-relaxed">{item.a}</p>
                   </div>
                 ))}
@@ -319,7 +249,7 @@ export default function AboutPage() {
             className="text-center max-w-3xl mx-auto mb-14"
           >
             <Badge variant="accent" size="md" className="mb-4 inline-flex">
-              COMPANY TIMELINE
+              OUR ENGINEERING PROCESS
             </Badge>
             <h2 className="font-display font-bold text-3xl sm:text-4xl text-text-primary mb-4">
               Building the{" "}
@@ -387,6 +317,7 @@ export default function AboutPage() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

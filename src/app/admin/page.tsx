@@ -1,18 +1,7 @@
 "use client";
 
 import * as React from "react";
-import {
-  MessageSquare,
-  Briefcase,
-  Mail,
-  Megaphone,
-  TrendingUp,
-  Clock,
-  ArrowRight,
-  Loader2,
-  User,
-  Building2,
-} from "lucide-react";
+import { MessageSquare, Briefcase, Mail, Megaphone, Clock, ArrowRight, Loader2, User, Building2 } from "lucide-react";
 
 interface DashboardStats {
   total_contacts: number;
@@ -47,17 +36,22 @@ export default function AdminDashboard() {
   const [recentApps, setRecentApps] = React.useState<RecentApplication[]>([]);
   const [loading, setLoading] = React.useState(true);
 
+  const [error, setError] = React.useState("");
+  const [attempt, setAttempt] = React.useState(0);
+
   React.useEffect(() => {
-    fetch("/api/admin/stats")
-      .then((res) => res.json())
+    const controller = new AbortController();
+    fetch("/api/admin/stats", { signal: controller.signal })
+      .then(async (res) => { const body = await res.json(); if (!res.ok || !body.stats) throw new Error(body.error || "Unable to load dashboard."); return body; })
       .then((data) => {
         setStats(data.stats);
         setRecentContacts(data.recent_contacts || []);
         setRecentApps(data.recent_applications || []);
       })
-      .catch(() => {})
-      .finally(() => setLoading(false));
-  }, []);
+      .catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Unable to load dashboard."); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [attempt]);
 
   if (loading) {
     return (
@@ -66,6 +60,8 @@ export default function AdminDashboard() {
       </div>
     );
   }
+
+  if (error) return <div role="alert" className="rounded-xl border border-red-500/30 p-6 text-red-300"><p>{error}</p><button type="button" className="mt-4 underline" onClick={() => { setError(""); setLoading(true); setAttempt((value) => value + 1); }}>Retry dashboard</button></div>;
 
   const statCards = [
     {
@@ -138,7 +134,7 @@ export default function AdminDashboard() {
       {/* Page Header */}
       <div>
         <h1 className="text-2xl font-bold text-white tracking-tight">Dashboard</h1>
-        <p className="text-sm text-[#8a8078] mt-1">NOUVX Systems Overview</p>
+        <p className="text-sm text-[#8a8078] mt-1">NUOVX Systems Overview</p>
       </div>
 
       {/* Stat Cards */}

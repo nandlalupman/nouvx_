@@ -1,6 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { Suspense } from "react";
+import { AnalyticsConsent } from "@/components/analytics/AnalyticsConsent";
+import { analyticsMeasurementId } from "@/lib/integrations";
+import { pageMetadata } from "@/lib/seo";
+import { siteUrl, homeTitle, homeDescription, siteKeywords } from "@/lib/site";
 
 const outfit = Outfit({
   variable: "--font-space-grotesk",
@@ -21,36 +26,11 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://nouvx.com"),
-  title: "NOUVX | Advanced AI Infrastructure & Robotics Platform",
-  description: "Engineering the future of intelligent systems. AI infrastructure, robotics platforms, computer vision, and enterprise-scale operational technology.",
-  keywords: ["AI infrastructure", "robotics", "computer vision", "autonomous systems", "edge computing", "Kubernetes", "machine learning"],
-  authors: [{ name: "NOUVX" }],
-  creator: "NOUVX",
-  publisher: "NOUVX",
-  robots: "index, follow",
-  openGraph: {
-    type: "website",
-    locale: "en_US",
-    url: "https://nouvx.com",
-    siteName: "NOUVX",
-    title: "NOUVX | Advanced AI Infrastructure & Robotics Platform",
-    description: "Engineering the future of intelligent systems.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "NOUVX - Advanced AI Infrastructure",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "NOUVX | Advanced AI Infrastructure & Robotics Platform",
-    description: "Engineering the future of intelligent systems.",
-    images: ["/og-image.png"],
-  },
+  metadataBase: siteUrl,
+  ...pageMetadata(homeTitle, homeDescription, "/"),
+  keywords: siteKeywords,
+  authors: [{ name: "NUOVX" }], creator: "NUOVX", publisher: "NUOVX",
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
@@ -63,8 +43,6 @@ export const viewport: Viewport = {
   maximumScale: 5,
 };
 
-import { ThemeProvider } from "@/components/theme/ThemeProvider";
-import { CampaignBanner } from "@/components/campaigns/CampaignBanner";
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -74,29 +52,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       data-theme="light"
       suppressHydrationWarning
     >
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  localStorage.setItem('nouvx-theme', 'light');
-                  document.documentElement.classList.remove('dark');
-                  document.documentElement.classList.add('light');
-                  document.documentElement.setAttribute('data-theme', 'light');
-                } catch (e) {}
-              })();
-            `,
-          }}
-        />
-      </head>
       <body className="min-h-full flex flex-col bg-white text-slate-900">
-        <CampaignBanner />
-        <ThemeProvider>
-          {children}
-        </ThemeProvider>
+        <noscript><style>{`[style*="opacity:0"], [style*="opacity: 0"] { opacity: 1 !important; transform: none !important; }`}</style></noscript>
+        {children}
+        {analyticsMeasurementId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID) && <Suspense fallback={null}>
+          <AnalyticsConsent measurementId={analyticsMeasurementId(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID)!} />
+        </Suspense>}
       </body>
     </html>
   );

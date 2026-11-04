@@ -1,10 +1,12 @@
 "use client";
 
-import * as React from "react";
+import Link from "next/link";
+
+
 import { motion } from "framer-motion";
 import { Cpu, Eye, Bot, Monitor, type LucideIcon } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, Badge } from "@/components/ui";
-import { cn } from "@/lib/utils";
+
 
 interface PlatformCardProps {
   number: string;
@@ -80,7 +82,7 @@ export function PlatformCard({
                 style={{ backgroundColor: accentColor }}
               />
               <span className="text-[10px] font-mono text-text-muted uppercase tracking-widest">
-                Live
+                Concept
               </span>
             </div>
           </div>
@@ -129,6 +131,7 @@ export function PlatformCard({
               </li>
             ))}
           </ul>
+          <Link href={href} className="mt-6 inline-flex min-h-10 items-center text-sm font-semibold text-accent underline-offset-4 hover:underline">Explore {name} &rarr;</Link>
         </CardContent>
       </Card>
     </motion.article>
@@ -138,12 +141,12 @@ export function PlatformCard({
 const PLATFORMS = [
   {
     number: "01",
-    name: "NOUVX CORE",
+    name: "NUOVX CORE",
     tagline: "A hardened backend layer for inference services, telemetry streams, model registries, and operator workflows.",
-    metrics: ["12ms P99", "480K req/s", "K8s Native"],
+    metrics: ["Inference", "Model APIs", "Cloud native"],
     icon: Cpu,
     accentColor: "#b45309",
-    href: "/products/core",
+    href: "/services/artificial-intelligence",
     features: [
       "Distributed inference serving",
       "Model registry & versioning",
@@ -157,10 +160,10 @@ const PLATFORMS = [
     number: "02",
     name: "VISIONGRID",
     tagline: "Industrial detection, tracking, smart surveillance, edge analytics, and visual event routing for live environments.",
-    metrics: ["41 FPS", "Edge AI", "OpenCV"],
+    metrics: ["Vision models", "Edge AI", "OpenCV"],
     icon: Eye,
     accentColor: "#10b981",
-    href: "/products/visiongrid",
+    href: "/services/computer-vision",
     features: [
       "Real-time object detection",
       "Multi-object tracking (SORT/DeepSORT)",
@@ -177,7 +180,7 @@ const PLATFORMS = [
     metrics: ["ROS Bus", "Live I/O", "Path Lock"],
     icon: Bot,
     accentColor: "#d97706",
-    href: "/products/robotics",
+    href: "/services/robotics",
     features: [
       "ROS 2 integration",
       "Fleet orchestration",
@@ -191,10 +194,10 @@ const PLATFORMS = [
     number: "04",
     name: "OPS CENTER",
     tagline: "Predictive analytics, anomaly alerts, distributed compute maps, and automation pipelines for infrastructure teams.",
-    metrics: ["24/7", "WebSocket", "SLA Layer"],
+    metrics: ["Telemetry", "WebSocket", "Monitoring"],
     icon: Monitor,
     accentColor: "#9a3412",
-    href: "/products/ops-center",
+    href: "/services/cloud-mlops",
     features: [
       "Predictive anomaly detection",
       "Distributed system visualization",
@@ -212,9 +215,9 @@ export function PlatformsSection() {
       {/* Background decorations */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 right-0 w-[500px] h-[400px]
-          bg-[radial-gradient(ellipse,rgba(79,70,229,0.06)_0%,transparent_65%)]" />
+          bg-[radial-gradient(ellipse,rgba(180,83,9,0.06)_0%,transparent_65%)]" />
         <div className="absolute bottom-0 left-0 w-[400px] h-[300px]
-          bg-[radial-gradient(ellipse,rgba(124,58,237,0.04)_0%,transparent_65%)]" />
+          bg-[radial-gradient(ellipse,rgba(180,83,9,0.04)_0%,transparent_65%)]" />
       </div>
 
       <div className="section-container relative z-10">
@@ -226,7 +229,7 @@ export function PlatformsSection() {
           className="section-header mb-16"
         >
           <Badge variant="accent" size="md" dot className="mb-5">
-            Product Systems
+            Solution Concepts
           </Badge>
           <h2 className="section-title">
             Built as Connected
@@ -234,8 +237,8 @@ export function PlatformsSection() {
             <span className="gradient-text">Operational Platforms</span>
           </h2>
           <p className="section-subtitle mt-4">
-            Core platform modules designed to operate together across inference, telemetry,
-            robotics, monitoring, and automation environments.
+            Illustrative modules connecting inference, telemetry, robotics, and monitoring.
+            Discuss implementation scope and availability with our team.
           </p>
         </motion.div>
 

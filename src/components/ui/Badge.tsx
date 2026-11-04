@@ -25,8 +25,8 @@ export function Badge({
 
   const variants = {
     default: "bg-amber-50 text-amber-800 border-amber-200",
-    accent:  "bg-violet-50 text-violet-800 border-violet-200/90 shadow-xs",
-    indigo:  "bg-violet-50 text-violet-700 border-violet-200",
+    accent:  "bg-amber-50 text-amber-800 border-amber-200/90 shadow-xs",
+    indigo:  "bg-amber-50 text-amber-700 border-amber-200",
     success: "bg-emerald-50 text-emerald-700 border-emerald-200",
     warning: "bg-amber-50 text-amber-800 border-amber-200",
     error:   "bg-rose-50 text-rose-700 border-rose-200",
@@ -41,8 +41,8 @@ export function Badge({
 
   const dotColors: Record<string, string> = {
     default: "bg-amber-600",
-    accent:  "bg-violet-600",
-    indigo:  "bg-violet-600",
+    accent:  "bg-amber-600",
+    indigo:  "bg-amber-600",
     success: "bg-emerald-600",
     warning: "bg-amber-600",
     error:   "bg-rose-600",
@@ -59,8 +59,9 @@ export function Badge({
           className={cn(
             "w-1.5 h-1.5 rounded-full flex-shrink-0",
             animate && "animate-pulse-glow",
-            dotColor ? `bg-[${dotColor}]` : dotColors[variant]
+            !dotColor && dotColors[variant]
           )}
+          style={dotColor ? { backgroundColor: dotColor } : undefined}
         />
       )}
       {children}

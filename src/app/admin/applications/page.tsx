@@ -1,56 +1,22 @@
 "use client";
 
 import * as React from "react";
-import {
-  Briefcase,
-  Search,
-  Filter,
-  Mail,
-  ExternalLink,
-  Loader2,
-  ChevronDown,
-  X,
-  User,
-  Calendar,
-  Copy,
-  Check,
-  FileText,
-  Building,
-} from "lucide-react";
+import { useAdminCollection } from "@/lib/useAdminCollection";
+import { Briefcase, Search, Mail, ExternalLink, Loader2, ChevronDown, X, User, Calendar, Copy, Check } from "lucide-react";
 import type { CareerApplication } from "@/lib/supabase/types";
 
 const STATUS_OPTIONS: CareerApplication["status"][] = ["new", "screening", "interview", "offered", "rejected"];
 
 export default function AdminApplicationsPage() {
-  const [applications, setApplications] = React.useState<CareerApplication[]>([]);
-  const [loading, setLoading] = React.useState(true);
   const [search, setSearch] = React.useState("");
   const [statusFilter, setStatusFilter] = React.useState<string>("all");
   const [selectedApp, setSelectedApp] = React.useState<CareerApplication | null>(null);
   const [updatingId, setUpdatingId] = React.useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = React.useState(false);
 
-  const fetchApplications = React.useCallback(async () => {
-    try {
-      setLoading(true);
-      const url = statusFilter === "all"
-        ? "/api/admin/applications?limit=50"
-        : `/api/admin/applications?status=${statusFilter}&limit=50`;
-      const res = await fetch(url);
-      const json = await res.json();
-      if (json.data) {
-        setApplications(json.data);
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoading(false);
-    }
-  }, [statusFilter]);
+  const { data: applications, setData: setApplications, loading, error: loadError, reload: fetchApplications } = useAdminCollection<CareerApplication>(`/api/admin/applications?status=${statusFilter}&limit=200`);
+  const [actionError, setActionError] = React.useState<string | null>(null);
 
-  React.useEffect(() => {
-    fetchApplications();
-  }, [fetchApplications]);
 
   const handleStatusChange = async (id: string, newStatus: CareerApplication["status"]) => {
     try {
@@ -60,6 +26,11 @@ export default function AdminApplicationsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id, status: newStatus }),
       });
+      if (!res.ok) {
+        const response = await res.json();
+        throw new Error(response.error || "Unable to save this change.");
+      }
+      setActionError(null);
       if (res.ok) {
         setApplications((prev) =>
           prev.map((a) => (a.id === id ? { ...a, status: newStatus } : a))
@@ -69,7 +40,7 @@ export default function AdminApplicationsPage() {
         }
       }
     } catch (e) {
-      console.error("Failed to update status", e);
+      setActionError(e instanceof Error ? e.message : "Unable to save this change.");
     } finally {
       setUpdatingId(null);
     }
@@ -122,6 +93,12 @@ export default function AdminApplicationsPage() {
 
   return (
     <div className="space-y-6">
+      {(loadError || actionError) && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-sm text-red-200">
+          <span>{actionError || loadError}</span>
+          <button type="button" onClick={() => { setActionError(null); fetchApplications(); }} className="rounded-lg border border-red-300/40 px-3 py-2 hover:bg-red-500/20">Try again</button>
+        </div>
+      )}
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -257,7 +234,7 @@ export default function AdminApplicationsPage() {
                     <td className="py-4 px-5 text-right" onClick={(e) => e.stopPropagation()}>
                       <div className="flex items-center justify-end gap-2">
                         <a
-                          href={`mailto:${item.email}?subject=NOUVX Application: ${encodeURIComponent(
+                          href={`mailto:${item.email}?subject=NUOVX Application: ${encodeURIComponent(
                             item.job_title
                           )}`}
                           className="p-1.5 rounded-lg text-[#5a5550] hover:text-emerald-400 hover:bg-[#251f1a] transition-colors"
@@ -393,7 +370,7 @@ export default function AdminApplicationsPage() {
                   Close
                 </button>
                 <a
-                  href={`mailto:${selectedApp.email}?subject=NOUVX Application — ${encodeURIComponent(
+                  href={`mailto:${selectedApp.email}?subject=NUOVX Application — ${encodeURIComponent(
                     selectedApp.job_title
                   )}`}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-[#05050a] bg-gradient-to-r from-emerald-400 to-[#10b981] hover:opacity-90 transition-opacity flex items-center gap-2"

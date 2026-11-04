@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import { siteTagline } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 interface NuovxLogoProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -13,7 +14,7 @@ interface NuovxLogoProps extends React.HTMLAttributes<HTMLDivElement> {
 export function NuovxLogo({
   variant = "dark",
   size = "md",
-  showTagline = true,
+  showTagline = false,
   className,
   ...props
 }: NuovxLogoProps) {
@@ -64,10 +65,11 @@ export function NuovxLogo({
           width={scale.width}
           height={scale.height}
           className="object-contain"
-          style={{ height: `${scale.height}px`, width: "auto" }}
+          style={{ height: scale.height, width: scale.width }}
           priority
         />
       </div>
+      {showTagline && <span className="mt-1 text-[10px]" style={{ color: subTextColor }}>{siteTagline}</span>}
     </div>
   );
 }

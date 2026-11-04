@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 /** GET dashboard stats for admin */
@@ -30,6 +30,9 @@ export async function GET() {
       supabase.from("contact_submissions").select("*").order("created_at", { ascending: false }).limit(5),
       supabase.from("career_applications").select("*").order("created_at", { ascending: false }).limit(5),
     ]);
+
+    const failed = [contactsRes, applicationsRes, subscribersRes, campaignsRes, newContactsRes, newAppsRes, recentContacts, recentApps].find((result) => result.error);
+    if (failed?.error) throw failed.error;
 
     return NextResponse.json({
       stats: {

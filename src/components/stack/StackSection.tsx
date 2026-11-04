@@ -2,9 +2,9 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { Server, Cpu, Database, Network, Terminal, HardDrive, Code2, Globe, Layers, Zap, Shield, Eye, Bot } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, Badge } from "@/components/ui";
-import { cn } from "@/lib/utils";
+import { Server, Cpu, Database, Terminal, Layers, Bot } from "lucide-react";
+import { Card, CardContent, CardHeader, Badge } from "@/components/ui";
+
 
 const STACK_CATEGORIES = [
   {
@@ -102,7 +102,7 @@ const STACK_CATEGORIES = [
 export function StackSection() {
   return (
     <section id="stack" className="py-16 lg:py-20 bg-slate-50/70 border-b border-slate-200 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(79,70,229,0.03)_0%,transparent_50%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(180,83,9,0.03)_0%,transparent_50%)] pointer-events-none" />
       
       <div className="section-container relative z-10">
         <motion.div
@@ -116,12 +116,12 @@ export function StackSection() {
             ENGINEERING STACK
           </Badge>
           <h2 className="section-title font-display font-bold">
-            INFRASTRUCTURE USED TO BUILD
+            TECHNOLOGY OPTIONS FOR
             <br />
-            <span className="gradient-text">CLIENT SYSTEMS</span>
+            <span className="gradient-text">ENTERPRISE SYSTEMS</span>
           </h2>
           <p className="section-subtitle">
-            NEBULINT BUILD MATRIX — From model runtime to operational deployment.
+            Technology examples from model runtime to deployment. Tool and version selection depends on project requirements.
           </p>
         </motion.div>
 
@@ -227,7 +227,7 @@ function StackMatrix() {
                   <td className="p-3 text-text-secondary text-sm">{item.desc}</td>
                   <td className="p-3">
                     <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-success/20 text-success border border-success/30">
-                      ACTIVE
+                      EXAMPLE
                     </span>
                   </td>
                 </tr>

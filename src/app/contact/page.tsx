@@ -1,24 +1,15 @@
 "use client";
 
+import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
+import { SiteHeader } from "@/components/navigation/SiteHeader";
+
 import * as React from "react";
-import { motion } from "framer-motion";
-import { 
-  ArrowLeft, 
-  ArrowRight, 
-  Mail, 
-  MapPin, 
-  Clock, 
-  Shield, 
-  Zap, 
-  Network, 
-  Bot, 
-  CheckCircle2, 
-  Send,
-  AlertCircle,
-  Loader2
-} from "lucide-react";
-import { Button, NuovxLogo, Badge } from "@/components/ui";
+
+import { Mail, Phone, Clock, MapPin, Shield, CheckCircle2, Send, AlertCircle, Loader2 } from "lucide-react";
+import { Button, Badge } from "@/components/ui";
 import { Footer } from "@/components/footer/Footer";
+import { contactEmail, contactPhoneDisplay, contactPhoneHref, companyLocation } from "@/lib/site";
+import { getRecaptchaToken } from "@/lib/recaptcha-client";
 
 export default function ContactPage() {
   const [submitted, setSubmitted] = React.useState(false);
@@ -45,10 +36,11 @@ export default function ContactPage() {
     setError(null);
 
     try {
+      const recaptchaToken = await getRecaptchaToken("contact");
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({ ...formData, recaptchaToken }),
       });
 
       const data = await res.json();
@@ -76,39 +68,14 @@ export default function ContactPage() {
   return (
     <div className="flex flex-col min-h-screen bg-white text-slate-900 selection:bg-accent/30 selection:text-white">
       {/* ── Header ── */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-2xl border-b border-border shadow-xs">
-        <div className="section-container flex items-center justify-between h-16 lg:h-[4.5rem]">
-          <div className="flex items-center gap-6">
-            <a href="/" className="flex items-center group py-1">
-              <NuovxLogo variant="light" size="sm" showTagline={false} />
-            </a>
-            <span className="h-4 w-px bg-border hidden sm:block" />
-            <a 
-              href="/" 
-              className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-text-muted hover:text-accent transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Back to Home
-            </a>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ai"
-              size="sm"
-              className="rounded-xl px-4 shadow-sm"
-              asChild
-            >
-              <a href="/careers">View Careers</a>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
+      <main id="main-content" tabIndex={-1}>
+      <Breadcrumbs items={[{ name: "Contact" }]} />
 
       {/* ── Main Section ── */}
       <section className="relative py-16 lg:py-24 bg-bg-primary overflow-hidden flex-1">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 right-1/4 w-[700px] h-[500px] bg-[radial-gradient(ellipse,rgba(99,102,241,0.12)_0%,transparent_65%)]" />
+          <div className="absolute top-0 right-1/4 w-[700px] h-[500px] bg-[radial-gradient(ellipse,rgba(180,83,9,0.12)_0%,transparent_65%)]" />
         </div>
 
         <div className="section-container relative z-10 max-w-6xl mx-auto">
@@ -117,7 +84,7 @@ export default function ContactPage() {
             {/* Left: Information */}
             <div className="lg:col-span-5">
               <Badge variant="accent" size="md" className="mb-4 inline-flex">
-                ENGAGE NOUVX ENGINEERING
+                ENGAGE NUOVX ENGINEERING
               </Badge>
 
               <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-text-primary mb-5">
@@ -129,7 +96,7 @@ export default function ContactPage() {
 
               <p className="text-base text-text-secondary leading-relaxed mb-8">
                 Connect directly with our infrastructure architects to scope autonomous fleet orchestration, 
-                high-throughput model serving on DGX clusters, or 41 FPS edge computer vision systems.
+                AI model serving, language processing, or computer vision systems.
               </p>
 
               {/* Direct Touchpoints */}
@@ -138,29 +105,24 @@ export default function ContactPage() {
                   {
                     icon: Mail,
                     label: "Enterprise Solutions",
-                    val: "contact@nouvx.com",
-                    href: "mailto:contact@nouvx.com",
+                    val: contactEmail,
+                    href: `mailto:${contactEmail}`,
                   },
                   {
-                    icon: Mail,
-                    label: "Research & Systems Lab",
-                    val: "research@nouvx.com",
-                    href: "mailto:research@nouvx.com",
-                  },
-                  {
-                    icon: MapPin,
-                    label: "India Engineering Bay",
-                    val: "Bengaluru, Karnataka, India",
+                    icon: Phone,
+                    label: "Phone",
+                    val: contactPhoneDisplay,
+                    href: contactPhoneHref,
                   },
                   {
                     icon: MapPin,
-                    label: "European Systems Center",
-                    val: "Napoli, Campania, Italy",
+                    label: "Location",
+                    val: companyLocation,
                   },
                   {
                     icon: Clock,
-                    label: "Response SLA",
-                    val: "Technical scoping review within 24 hours",
+                    label: "Project enquiries",
+                    val: "Share your requirements for engineering review",
                   },
                 ].map((item) => (
                   <div
@@ -207,7 +169,7 @@ export default function ContactPage() {
             <div className="lg:col-span-7">
               <div className="p-8 sm:p-10 rounded-2xl bg-bg-card border border-border shadow-xl relative overflow-hidden">
                 {submitted ? (
-                  <div className="text-center py-12">
+                  <div role="status" className="text-center py-12">
                     <div className="w-16 h-16 rounded-full bg-accent/20 border border-accent/40 flex items-center justify-center mx-auto mb-5 text-accent">
                       <CheckCircle2 className="w-9 h-9" />
                     </div>
@@ -215,7 +177,7 @@ export default function ContactPage() {
                       Deployment Scoping Initiated
                     </h3>
                     <p className="text-sm text-text-secondary leading-relaxed max-w-md mx-auto mb-8">
-                      Thank you for engaging NOUVX. An enterprise systems engineer has been assigned to your request and will follow up with technical architecture documentation within 1 business day.
+                      Thank you for engaging NUOVX. Your request has been received. Our engineering team will review your requirements and follow up by email.
                     </p>
                     <Button
                       onClick={() => setSubmitted(false)}
@@ -237,22 +199,23 @@ export default function ContactPage() {
 
                     {/* Error Message */}
                     {error && (
-                      <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center gap-2 text-sm text-red-400">
+                      <div role="alert" className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/30 flex items-center gap-2 text-sm text-red-400">
                         <AlertCircle className="w-4 h-4 flex-shrink-0" />
                         {error}
                       </div>
                     )}
 
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <form onSubmit={handleSubmit} aria-busy={loading} className="space-y-4">
                       <div className="grid sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-xs font-mono text-text-secondary mb-1.5">
+                          <label htmlFor="contact-full_name" className="block text-xs font-mono text-text-secondary mb-1.5">
                             Full Name *
                           </label>
                           <input
                             required
                             type="text"
-                            name="full_name"
+                            id="contact-full_name"
+                            name="full_name" maxLength={120} autoComplete="name"
                             value={formData.full_name}
                             onChange={handleChange}
                             placeholder="Alex Morgan"
@@ -261,13 +224,14 @@ export default function ContactPage() {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-mono text-text-secondary mb-1.5">
+                          <label htmlFor="contact-email" className="block text-xs font-mono text-text-secondary mb-1.5">
                             Work Email *
                           </label>
                           <input
                             required
                             type="email"
-                            name="email"
+                            id="contact-email"
+                            name="email" maxLength={254} autoComplete="email"
                             value={formData.email}
                             onChange={handleChange}
                             placeholder="alex@enterprise.com"
@@ -278,13 +242,14 @@ export default function ContactPage() {
 
                       <div className="grid sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-xs font-mono text-text-secondary mb-1.5">
+                          <label htmlFor="contact-company" className="block text-xs font-mono text-text-secondary mb-1.5">
                             Company / Organization *
                           </label>
                           <input
                             required
                             type="text"
-                            name="company"
+                            id="contact-company"
+                            name="company" maxLength={180} autoComplete="organization"
                             value={formData.company}
                             onChange={handleChange}
                             placeholder="Autonomous Robotics Corp"
@@ -293,17 +258,18 @@ export default function ContactPage() {
                         </div>
 
                         <div>
-                          <label className="block text-xs font-mono text-text-secondary mb-1.5">
+                          <label htmlFor="contact-focus_area" className="block text-xs font-mono text-text-secondary mb-1.5">
                             Primary Focus Area
                           </label>
                           <select
+                            id="contact-focus_area"
                             name="focus_area"
                             value={formData.focus_area}
                             onChange={handleChange}
                             className="w-full px-4 py-2.5 rounded-xl border border-border bg-bg-secondary text-sm text-text-primary focus:outline-none focus:border-accent transition-colors"
                           >
                             <option>Autonomous Fleet &amp; ROS 2 Control</option>
-                            <option>41 FPS Computer Vision &amp; Edge AI</option>
+                            <option>Computer Vision &amp; Edge AI</option>
                             <option>High-Throughput CUDA Model Serving</option>
                             <option>Distributed Kubernetes Infrastructure</option>
                             <option>Full-Stack Physical AI Platform</option>
@@ -312,10 +278,11 @@ export default function ContactPage() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-mono text-text-secondary mb-1.5">
+                        <label htmlFor="contact-timeline" className="block text-xs font-mono text-text-secondary mb-1.5">
                           Deployment Timeline
                         </label>
                         <select
+                          id="contact-timeline"
                           name="timeline"
                           value={formData.timeline}
                           onChange={handleChange}
@@ -329,13 +296,14 @@ export default function ContactPage() {
                       </div>
 
                       <div>
-                        <label className="block text-xs font-mono text-text-secondary mb-1.5">
+                        <label htmlFor="contact-requirements" className="block text-xs font-mono text-text-secondary mb-1.5">
                           Operational System Context &amp; Requirements *
                         </label>
                         <textarea
                           required
                           rows={4}
-                          name="requirements"
+                          id="contact-requirements"
+                          name="requirements" maxLength={8000}
                           value={formData.requirements}
                           onChange={handleChange}
                           placeholder="Describe target hardware (e.g. Jetson Orin, H100), telemetry throughput, robot count, or latency targets..."
@@ -370,6 +338,7 @@ export default function ContactPage() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );

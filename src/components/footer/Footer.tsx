@@ -1,16 +1,18 @@
 "use client";
 
+import { companyDescription, contactPhoneDisplay, contactPhoneHref, siteTagline, socialLinks } from "@/lib/site";
+import { getRecaptchaToken } from "@/lib/recaptcha-client";
 import * as React from "react";
 import { motion } from "framer-motion";
-import { GitFork, Link, Mail, Cpu, Shield, Zap, Network, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
+import { GitFork, Mail, Phone, Shield, Zap, Network, ArrowRight, Loader2, CheckCircle2, AlertCircle } from "lucide-react";
 import { NuovxLogo } from "@/components/ui";
 
 const FOOTER_LINKS = {
   systems: [
     { label: "Services",      href: "/services"       },
-    { label: "Products",      href: "#systems"        },
-    { label: "Architecture",  href: "#architecture"   },
-    { label: "Operations",    href: "#operations"     },
+    { label: "Solution concepts",      href: "/#systems"        },
+    { label: "Architecture",  href: "/#architecture"   },
+    { label: "Operations",    href: "/#operations"     },
   ],
   company: [
     { label: "About",    href: "/about"    },
@@ -18,17 +20,16 @@ const FOOTER_LINKS = {
     { label: "Contact",  href: "/contact"  },
   ],
   network: [
-    { label: "GitHub",        href: "https://github.com",           external: true },
-    { label: "LinkedIn",      href: "https://linkedin.com",         external: true },
-    { label: "Research Desk", href: "mailto:research@nouvx.com",    external: true },
+    { label: "GitHub",        href: "https://github.com/nandlalupman/nouvx_",           external: true },
+    { label: "Contact email", href: "mailto:info@nuovx.com",    external: true },
+    ...socialLinks.map((link) => ({ ...link, external: true })),
   ],
 };
 
-const LEGAL_LINKS = [
-  { label: "Security",    href: "/security"    },
-  { label: "Reliability", href: "/reliability" },
-  { label: "Privacy",     href: "/privacy"     },
-  { label: "Terms",       href: "/terms"       },
+const FOOTER_QUICK_LINKS = [
+  { label: "Architecture", href: "/#architecture" },
+  { label: "Operations", href: "/#operations" },
+  { label: "Contact", href: "/contact" },
 ];
 
 export function Footer() {
@@ -47,10 +48,11 @@ export function Footer() {
     try {
       setStatus("loading");
       setErrorMessage("");
+      const recaptchaToken = await getRecaptchaToken("newsletter");
       const res = await fetch("/api/newsletter", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim(), source: "footer" }),
+        body: JSON.stringify({ email: email.trim(), source: "footer", recaptchaToken }),
       });
 
       const json = await res.json();
@@ -67,7 +69,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="relative bg-slate-50/80 border-t border-slate-200 overflow-hidden">
+    <footer className="relative bg-[#f6f2ec] border-t border-[#e8e1d8] overflow-hidden">
       {/* Background */}
       <div className="absolute inset-0 pointer-events-none">
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px]
@@ -93,15 +95,15 @@ export function Footer() {
                 Stay at the forefront of physical AI & autonomous systems
               </h3>
               <p className="text-xs text-slate-400 mt-1 max-w-xl">
-                Get monthly deep-dives on robotics architecture, edge inference, and platform upgrades.
+                Get engineering updates on robotics architecture, edge inference, and platform upgrades.
               </p>
             </div>
 
             <form onSubmit={handleSubscribe} className="w-full lg:w-auto flex-shrink-0">
               {status === "success" ? (
-                <div className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-semibold">
+                <div role="status" className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-semibold">
                   <CheckCircle2 className="w-4 h-4" />
-                  <span>Subscribed! Welcome to NOUVX briefings.</span>
+                  <span>Subscribed! Welcome to NUOVX briefings.</span>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -109,6 +111,12 @@ export function Footer() {
                     <div className="relative">
                       <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
                       <input
+                        id="newsletter-email"
+                        name="email"
+                        autoComplete="email"
+                        aria-label="Email address for engineering updates"
+                        aria-describedby={status === "error" ? "newsletter-error" : undefined}
+                        aria-invalid={status === "error"}
                         type="email"
                         required
                         placeholder="engineer@company.com"
@@ -136,7 +144,7 @@ export function Footer() {
                     </button>
                   </div>
                   {status === "error" && (
-                    <p className="text-[11px] text-red-400 flex items-center gap-1">
+                    <p id="newsletter-error" role="alert" className="text-[11px] text-red-400 flex items-center gap-1">
                       <AlertCircle className="w-3 h-3" />
                       {errorMessage}
                     </p>
@@ -147,7 +155,7 @@ export function Footer() {
           </div>
         </motion.div>
 
-        <div className="grid lg:grid-cols-[2fr_repeat(3,1fr)] gap-10 lg:gap-14 mb-16">
+        <div className="grid grid-cols-2 lg:grid-cols-[2fr_repeat(3,1fr)] gap-10 lg:gap-14 mb-16">
 
           {/* Brand column */}
           <motion.div
@@ -155,7 +163,7 @@ export function Footer() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
-            className="lg:pr-10"
+            className="col-span-2 lg:col-span-1 lg:pr-10"
           >
             {/* Logo */}
             <div className="mb-5">
@@ -163,16 +171,24 @@ export function Footer() {
             </div>
 
             <p className="text-text-secondary text-sm leading-relaxed mb-6 max-w-xs font-normal">
-              A brighter tomorrow with skills. Engineering intelligent AI infrastructure, 
-              robotics platforms, and operational systems for next-generation builders.
+              {siteTagline}
+            </p>
+            <p className="text-text-secondary text-sm leading-relaxed mb-6 max-w-xs font-normal">
+              {companyDescription}
             </p>
 
             {/* Social links */}
+            <a
+              href={contactPhoneHref}
+              className="mb-5 inline-flex items-center gap-2 text-sm font-semibold text-text-secondary hover:text-accent transition-colors"
+            >
+              <Phone className="w-4 h-4" aria-hidden="true" />
+              {contactPhoneDisplay}
+            </a>
             <div className="flex items-center gap-3">
               {[
-                { href: "https://github.com",         icon: GitFork, label: "GitHub"   },
-                { href: "https://linkedin.com",       icon: Link,    label: "LinkedIn" },
-                { href: "mailto:research@nouvx.com",  icon: Mail,    label: "Email"    },
+                { href: "https://github.com/nandlalupman/nouvx_",         icon: GitFork, label: "GitHub"   },
+                { href: "mailto:info@nuovx.com",  icon: Mail,    label: "Email"    },
               ].map((social) => (
                 <a
                   key={social.label}
@@ -280,7 +296,7 @@ export function Footer() {
           <div className="flex flex-col lg:flex-row items-center justify-between gap-5">
             {/* Copyright + status badges */}
             <div className="flex flex-wrap items-center gap-5 text-xs font-mono text-text-muted">
-              <span>© 2026 NOUVX. All rights reserved.</span>
+              <span>© 2026 NUOVX. All rights reserved.</span>
               <div className="flex items-center gap-1.5">
                 <Shield className="w-3 h-3 text-success" />
                 <span>Security</span>
@@ -297,7 +313,7 @@ export function Footer() {
 
             {/* Legal links */}
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-text-muted">
-              {LEGAL_LINKS.map((link) => (
+              {FOOTER_QUICK_LINKS.map((link) => (
                 <a key={link.label} href={link.href} className="hover:text-text-secondary transition-colors">
                   {link.label}
                 </a>
@@ -307,7 +323,7 @@ export function Footer() {
             {/* Systems operational */}
             <div className="flex items-center gap-2 text-xs font-mono text-text-muted">
               <span className="w-2 h-2 rounded-full bg-success animate-pulse-glow" />
-              <span>All Systems Operational</span>
+              <span>Let’s build what’s next</span>
             </div>
           </div>
         </motion.div>

@@ -1,17 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { readJsonObject, apiError } from "@/lib/api";
+import { emailField, textField } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { email, password } = body;
-
-    if (!email || !password) {
-      return NextResponse.json(
-        { error: "Email and password are required" },
-        { status: 400 }
-      );
-    }
+    const body = await readJsonObject(request);
+    const email = emailField(body);
+    // Passwords must remain byte-for-byte intact, including deliberate spaces.
+    textField(body, "password", 1024);
+    const password = body.password as string;
 
     const supabase = await createServerSupabaseClient();
 
@@ -22,17 +20,13 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       return NextResponse.json(
-        { error: error.message },
+        { error: "Invalid email or password." },
         { status: 401 }
       );
     }
 
     return NextResponse.json({ success: true, user: data.user }, { status: 200 });
-  } catch (err) {
-    console.error("Login error:", err);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+  } catch (error) {
+    return apiError(error, "Login failed");
   }
 }

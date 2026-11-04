@@ -17,19 +17,19 @@ const buttonVariants = cva(
         default: [
           "bg-[#09090b] hover:bg-[#27272a] text-white font-semibold",
           "shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_2px_8px_rgba(0,0,0,0.08)]",
-          "hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_20px_rgba(124,58,237,0.2)]",
+          "hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_20px_rgba(180,83,9,0.2)]",
           "hover:scale-[1.01] transition-all",
         ].join(" "),
         ai: [
           "relative group overflow-hidden bg-[#09090b] text-white font-semibold",
           "border border-white/15 hover:border-amber-400/50",
-          "shadow-[0_0_0_1px_rgba(124,58,237,0.28),0_4px_16px_rgba(124,58,237,0.25),inset_0_1px_0_rgba(255,255,255,0.2)]",
-          "hover:shadow-[0_0_0_1px_rgba(245,158,11,0.45),0_8px_28px_rgba(124,58,237,0.35),0_2px_14px_rgba(245,158,11,0.25),inset_0_1px_0_rgba(255,255,255,0.35)]",
+          "shadow-[0_0_0_1px_rgba(180,83,9,0.28),0_4px_16px_rgba(180,83,9,0.25),inset_0_1px_0_rgba(255,255,255,0.2)]",
+          "hover:shadow-[0_0_0_1px_rgba(245,158,11,0.45),0_8px_28px_rgba(180,83,9,0.35),0_2px_14px_rgba(245,158,11,0.25),inset_0_1px_0_rgba(255,255,255,0.35)]",
           "hover:scale-[1.015] active:scale-[0.985] transition-all duration-300",
         ].join(" "),
         indigo: [
-          "bg-[#7c3aed] hover:bg-[#6d28d9] text-white font-semibold",
-          "shadow-[0_2px_12px_rgba(124,58,237,0.3)] hover:shadow-[0_4px_20px_rgba(124,58,237,0.45)] hover:scale-[1.01] transition-all",
+          "bg-[#b45309] hover:bg-[#92400e] text-white font-semibold",
+          "shadow-[0_2px_12px_rgba(180,83,9,0.3)] hover:shadow-[0_4px_20px_rgba(180,83,9,0.45)] hover:scale-[1.01] transition-all",
         ].join(" "),
         destructive:
           "bg-[#ef4444] text-white hover:bg-[#dc2626] shadow-sm",
@@ -42,7 +42,7 @@ const buttonVariants = cva(
           "bg-slate-100 text-slate-900 border border-slate-200 hover:bg-slate-200/80",
         ghost:
           "text-slate-600 hover:text-slate-900 hover:bg-slate-100",
-        link: "text-[#7c3aed] underline-offset-4 hover:underline p-0 h-auto",
+        link: "text-[#b45309] underline-offset-4 hover:underline p-0 h-auto",
       },
       size: {
         default: "h-10 px-5 py-2",

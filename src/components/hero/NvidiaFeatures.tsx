@@ -2,139 +2,14 @@
 
 import * as React from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Cpu, Bot, Eye, Network, Zap, Shield, Layers, 
-  Activity, ArrowUpRight, CheckCircle2, ChevronRight,
-  Terminal, Sparkles, Server
-} from "lucide-react";
-import { Badge } from "@/components/ui";
+import { Cpu, Bot, Eye, Network, ArrowUpRight, CheckCircle2, Terminal } from "lucide-react";
+
 import { cn } from "@/lib/utils";
 
-const NVIDIA_TICKER_ITEMS = [
-  "CUDA 12.4 TENSOR ACCELERATION",
-  "NVIDIA NIM ENTERPRISE MICROSERVICES",
-  "PHYSICAL AI & ROS 2 HUMBLE CONTROL",
-  "METROPOLIS 41 FPS VIDEO PIPELINE",
-  "K8S DGX CLUSTER ORCHESTRATION",
-  "SUB-12MS REAL-TIME INFERENCE",
-  "CONTINUOUS DYNAMIC BATCHING",
-  "SOVEREIGN ZERO-TRUST SECURITY",
-];
-
-const NVIDIA_PILLARS = [
-  {
-    id: "accelerated-compute",
-    tabTitle: "ACCELERATED COMPUTE",
-    badge: "NVIDIA CUDA-X & TENSORRT",
-    icon: Cpu,
-    color: "#b45309", // warm burnished bronze
-    title: "Tensor Core Acceleration & Microsecond Inference",
-    description:
-      "Enterprise model serving optimized on NVIDIA Tensor Cores. Continuous dynamic batching, paged KV-cache, and quantized FP8 execution deliver blistering inference speeds with zero latency drift.",
-    stats: [
-      { label: "P99 INFERENCE", value: "12ms" },
-      { label: "THROUGHPUT", value: "480K req/s" },
-      { label: "PRECISION", value: "FP8 / FP16" },
-      { label: "BANDWIDTH", value: "3.35 TB/s" },
-    ],
-    specs: [
-      { key: "Inference Engine", val: "TensorRT 10.0 + Triton" },
-      { key: "LLM Serving", val: "vLLM with PagedAttention" },
-      { key: "Hardware Target", val: "H100, H200 & Jetson Orin" },
-      { key: "Quantization", val: "SmoothQuant & AWQ FP8" },
-    ],
-    features: [
-      "Dynamic continuous batching minimizes GPU bubble time",
-      "Kernel fusion for transformer multi-head attention",
-      "Model parallelism across NVLink interconnects",
-      "Sub-millisecond cold start with cached weights",
-    ],
-  },
-  {
-    id: "physical-ai",
-    tabTitle: "PHYSICAL AI & ROBOTICS",
-    badge: "ISAAC SIM & ROS 2 HUMBLE",
-    icon: Bot,
-    color: "#78350f", // rich saddle brown
-    title: "Autonomous Fleet Orchestration & Real-Time Kinematics",
-    description:
-      "Full-stack physical AI for warehouse AMR fleets and industrial manipulators. Built on ROS 2 Humble with hardware-in-the-loop simulation, digital twin physics, and deterministic trajectory generation.",
-    stats: [
-      { label: "ACTIVE FLEET", value: "200+ Bots" },
-      { label: "CONTROL LOOP", value: "<10ms" },
-      { label: "SAFETY RATING", value: "ISO 13849" },
-      { label: "SIMULATION", value: "Isaac Sim" },
-    ],
-    specs: [
-      { key: "Middleware", val: "ROS 2 Humble + Fast DDS" },
-      { key: "Digital Twin", val: "NVIDIA Omniverse Isaac Sim" },
-      { key: "Navigation", val: "Nav2 Real-Time Costmaps" },
-      { key: "Control System", val: "ROS 2 Control Hardware HAL" },
-    ],
-    features: [
-      "Sub-10ms deterministic trajectory planning and avoidance",
-      "Synthetically trained policies verified in Isaac Sim",
-      "Multi-robot coordination with distributed fleet manager",
-      "Fail-safe emergency shutdown states on hardware trigger",
-    ],
-  },
-  {
-    id: "vision-ai",
-    tabTitle: "METROPOLIS VISION",
-    badge: "METROPOLIS & JETSON ORIN",
-    icon: Eye,
-    color: "#10b981", // emerald
-    title: "Multi-Camera Streaming Analytics at 41 FPS Edge",
-    description:
-      "Enterprise computer vision pipelines deployed on edge gateways. Real-time object tracking, zero-defect optical quality control, and workplace safety perimeter detection across dozens of facilities.",
-    stats: [
-      { label: "FRAME RATE", value: "41 FPS" },
-      { label: "ACCURACY", value: "99.2%" },
-      { label: "EDGE SITES", value: "47 Facilities" },
-      { label: "EDGE LATENCY", value: "<50ms" },
-    ],
-    specs: [
-      { key: "Detection Model", val: "YOLOv9 + RT-DETR" },
-      { key: "Tracking Engine", val: "ByteTrack & DeepSORT" },
-      { key: "Stream Ingestion", val: "DeepStream & GStreamer" },
-      { key: "Edge Gateway", val: "Jetson AGX Orin 64GB" },
-    ],
-    features: [
-      "Simultaneous 64-channel RTSP stream inference at line rate",
-      "Zero-defect optical anomaly detection on assembly lines",
-      "Privacy-preserving edge face/license plate obfuscation",
-      "Automated event notification pushed to Kafka in <50ms",
-    ],
-  },
-  {
-    id: "enterprise-nim",
-    tabTitle: "ENTERPRISE NIM FABRIC",
-    badge: "CONTAINERIZED MICROSERVICES",
-    icon: Network,
-    color: "#f59e0b", // warm amber
-    title: "Standardized AI Microservices & Fault-Tolerant Fabric",
-    description:
-      "NVIDIA NIM-compatible microservice fabric engineered for zero downtime. Kubernetes-orchestrated container clusters with automated self-healing, Prometheus telemetry, and automated scaling.",
-    stats: [
-      { label: "PLATFORM SLA", value: "99.999%" },
-      { label: "ALERT REDUCTION", value: "10x Faster" },
-      { label: "TOPOLOGY", value: "Active-Active" },
-      { label: "EVENT BROKER", value: "Kafka 3.6+" },
-    ],
-    specs: [
-      { key: "Microservices", val: "NVIDIA NIM Container Stacks" },
-      { key: "Orchestration", val: "Kubernetes 1.29 + ArgoCD" },
-      { key: "Autoscaling", val: "KEDA Event-Driven Scaling" },
-      { key: "Network Mesh", val: "Cilium eBPF & TLS 1.3" },
-    ],
-    features: [
-      "Instant one-command deployment of fine-tuned enterprise models",
-      "Automated blue/green canary rollouts with automated rollback",
-      "Distributed telemetry routing with sub-100ms dashboard sync",
-      "Multi-region active-active disaster recovery configuration",
-    ],
-  },
-];
+const NVIDIA_PILLARS = [{id:"accelerated-compute",tabTitle:"ACCELERATED COMPUTE",badge:"MODEL SERVING",icon:Cpu,color:"#b45309",title:"Model Serving & Inference Engineering",description:"Connect model runtimes, APIs, and deployment infrastructure. Evaluate response time, resource use, and model quality for the intended workload.",stats:[{"label":"DESIGN","value":"Evaluation"},{"label":"BUILD","value":"Serving"},{"label":"VALIDATE","value":"Batching"},{"label":"OPERATE","value":"Monitoring"}],specs:[{"key":"Evaluation","val":"Defined for your workload"},{"key":"Serving","val":"Defined for your workload"},{"key":"Batching","val":"Defined for your workload"},{"key":"Monitoring","val":"Defined for your workload"}],features:["Scope requirements and constraints","Develop with representative inputs","Validate against agreed criteria","Plan deployment and monitoring"]},
+{id:"physical-ai",tabTitle:"PHYSICAL AI & ROBOTICS",badge:"PERCEPTION TO ACTION",icon:Bot,color:"#78350f",title:"Robotics Software & System Integration",description:"Connect perception, planning, and control with simulation and operational tools. Validate behavior against hardware and environmental constraints.",stats:[{"label":"DESIGN","value":"Perception"},{"label":"BUILD","value":"Planning"},{"label":"VALIDATE","value":"Simulation"},{"label":"OPERATE","value":"Telemetry"}],specs:[{"key":"Perception","val":"Defined for your workload"},{"key":"Planning","val":"Defined for your workload"},{"key":"Simulation","val":"Defined for your workload"},{"key":"Telemetry","val":"Defined for your workload"}],features:["Scope requirements and constraints","Develop with representative inputs","Validate against agreed criteria","Plan deployment and monitoring"]},
+{id:"vision-ai",tabTitle:"COMPUTER VISION",badge:"IMAGE & VIDEO UNDERSTANDING",icon:Eye,color:"#10b981",title:"Image Understanding & Video Analytics",description:"Develop image and video pipelines for classification, detection, and tracking. Evaluate models against representative cameras and operating conditions.",stats:[{"label":"DESIGN","value":"Detection"},{"label":"BUILD","value":"Tracking"},{"label":"VALIDATE","value":"Evaluation"},{"label":"OPERATE","value":"Edge AI"}],specs:[{"key":"Detection","val":"Defined for your workload"},{"key":"Tracking","val":"Defined for your workload"},{"key":"Evaluation","val":"Defined for your workload"},{"key":"Edge AI","val":"Defined for your workload"}],features:["Scope requirements and constraints","Develop with representative inputs","Validate against agreed criteria","Plan deployment and monitoring"]},
+{id:"enterprise-nim",tabTitle:"CLOUD MLOPS",badge:"MODEL OPERATIONS",icon:Network,color:"#f59e0b",title:"Model Pipelines & Cloud Infrastructure",description:"Connect versioned artifacts, deployment automation, and monitoring. Define release controls and service objectives for each workload.",stats:[{"label":"DESIGN","value":"Pipelines"},{"label":"BUILD","value":"Versioning"},{"label":"VALIDATE","value":"Deployment"},{"label":"OPERATE","value":"Monitoring"}],specs:[{"key":"Pipelines","val":"Defined for your workload"},{"key":"Versioning","val":"Defined for your workload"},{"key":"Deployment","val":"Defined for your workload"},{"key":"Monitoring","val":"Defined for your workload"}],features:["Scope requirements and constraints","Develop with representative inputs","Validate against agreed criteria","Plan deployment and monitoring"]}];
 
 export function NvidiaFeatures() {
   const [activeTab, setActiveTab] = React.useState(0);
@@ -142,42 +17,15 @@ export function NvidiaFeatures() {
   const Icon = current.icon;
 
   return (
-    <section className="bg-white text-text-primary pt-4 pb-24 border-b border-border relative overflow-hidden">
-      {/* Background ambient lighting */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[1000px] h-[500px]
-          bg-[radial-gradient(ellipse,rgba(79,70,229,0.06)_0%,transparent_70%)]" />
-      </div>
-
-      {/* Marquee ticker bar */}
-      <div className="border-y border-border bg-slate-50/70 py-3.5 mb-16 overflow-hidden select-none">
-        <div className="flex items-center gap-8 whitespace-nowrap animate-marquee">
-          {[...NVIDIA_TICKER_ITEMS, ...NVIDIA_TICKER_ITEMS].map((item, idx) => (
-            <div key={idx} className="flex items-center gap-3 text-xs font-mono font-bold tracking-widest text-slate-600">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-              <span>{item}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
+    <section className="bg-white text-text-primary pt-16 lg:pt-20 pb-24 border-b border-border relative overflow-hidden">
       <div className="section-container relative z-10">
-        {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-mono font-semibold uppercase tracking-wider bg-amber-50 border border-amber-200 text-amber-800 shadow-xs mb-4">
-            <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-            NVIDIA-ACCELERATED ARCHITECTURE
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold tracking-tight text-[#09090b] mb-4">
-            Full-Stack Acceleration.
-            <br />
-            <span className="bg-gradient-to-r from-[#09090b] via-[#451a03] to-[#b45309] bg-clip-text text-transparent">
-              From Silicon to Cloud.
-            </span>
+        <div className="max-w-3xl mb-10">
+          <p className="text-sm font-semibold text-slate-600 mb-3">Platform capabilities</p>
+          <h2 className="text-3xl sm:text-4xl font-semibold tracking-tight text-[#171b20] mb-4" style={{ fontFamily: '"Segoe UI", Arial, sans-serif' }}>
+            Accelerated computing. From cloud to edge.
           </h2>
-          <p className="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
-            Harnessing NVIDIA CUDA-X, TensorRT, and Isaac Sim to deliver hardware-accelerated 
-            intelligence across enterprise clouds, edge gateways, and robotics fleets.
+          <p className="text-slate-600 text-base leading-relaxed max-w-2xl">
+            Explore the compute, vision, and robotics technologies behind our engineering services.
           </p>
         </div>
 
@@ -190,6 +38,7 @@ export function NvidiaFeatures() {
               <button
                 key={pillar.id}
                 onClick={() => setActiveTab(i)}
+                aria-pressed={isActive}
                 className={cn(
                   "px-5 py-3 rounded-xl font-mono text-xs sm:text-sm font-bold tracking-wider transition-all duration-300 flex items-center gap-2.5 border cursor-pointer",
                   isActive
@@ -221,7 +70,7 @@ export function NvidiaFeatures() {
               <div className="p-8 sm:p-10 flex flex-col justify-between">
                 <div>
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-bold tracking-wider uppercase mb-5"
-                    style={{ backgroundColor: `${current.color}15`, color: current.color, border: `1px solid ${current.color}35` }}>
+                    style={{ backgroundColor: `${current.color}15`, color: "#78350f", border: `1px solid ${current.color}35` }}>
                     <Icon className="w-3.5 h-3.5" />
                     {current.badge}
                   </div>
@@ -272,18 +121,18 @@ export function NvidiaFeatures() {
                     <div className="flex items-center gap-2.5">
                       <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
                       <span className="font-mono text-xs text-slate-300 tracking-wider uppercase">
-                        NVIDIA ACCELERATOR STATUS · ACTIVE
+                        ENGINEERING WORKFLOW · EXAMPLE
                       </span>
                     </div>
                     <span className="font-mono text-xs text-amber-400">
-                      CUDA 12.4
+                      NUOVX
                     </span>
                   </div>
 
                   {/* Architecture Specs Table */}
                   <div className="space-y-4 mb-8">
                     <div className="text-xs font-mono text-slate-400 uppercase tracking-wider">
-                      SPECIFICATION MATRIX
+                      PLANNING CHECKLIST
                     </div>
                     {current.specs.map((item, idx) => (
                       <div key={idx} className="flex items-center justify-between p-3 rounded-xl bg-[#151a26] border border-[#232c3f]">
@@ -296,8 +145,8 @@ export function NvidiaFeatures() {
                   {/* Simulated Telemetry Stream */}
                   <div className="p-4 rounded-xl bg-[#151a26] border border-[#232c3f]">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[11px] font-mono text-slate-400">GPU STREAM LATENCY</span>
-                      <span className="text-[11px] font-mono text-emerald-400">0.84ms (NOMINAL)</span>
+                      <span className="text-[11px] font-mono text-slate-400">ILLUSTRATIVE PROGRESS</span>
+                      <span className="text-[11px] font-mono text-emerald-400">SAMPLE DATA</span>
                     </div>
                     <div className="w-full bg-[#1e293b] h-2 rounded-full overflow-hidden">
                       <div className="bg-gradient-to-r from-emerald-500 to-amber-500 h-full w-[84%] rounded-full" />
@@ -309,7 +158,7 @@ export function NvidiaFeatures() {
                 <div className="pt-6 border-t border-[#1e293b] mt-6 flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
                     <Terminal className="w-4 h-4 text-amber-400" />
-                    <span>NVIDIA DRIVER 555.42 · CERTIFIED</span>
+                    <span>SCOPE DEFINED WITH YOUR TEAM</span>
                   </div>
                   <a
                     href="#operations"

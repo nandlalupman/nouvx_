@@ -2,8 +2,8 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { Cpu, Database, Server, Network, Zap, Eye, Bot, Shield, Layers, ArrowRight, Minus, Plus } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle, Badge } from "@/components/ui";
+import { Cpu, Database, Server, Network, Zap, Eye, Shield, Layers, ArrowRight, Minus, Plus } from "lucide-react";
+import { Badge } from "@/components/ui";
 import { cn } from "@/lib/utils";
 
 const LAYERS = [
@@ -12,13 +12,13 @@ const LAYERS = [
     number: "01",
     name: "SENSORS",
     tech: "MQTT",
-    description: "MQTT-based sensor ingestion layer handling millions of telemetry streams from distributed edge devices.",
+    description: "MQTT-based sensor ingestion layer for telemetry streams from distributed edge devices.",
     color: "#a89f91",
     bgColor: "rgba(168,159,145,0.15)",
     icon: Network,
     details: [
       "Protocol: MQTT 3.1.1/5.0, CoAP, Modbus, OPC-UA",
-      "Throughput: 1M+ messages/sec",
+      "Throughput: benchmark for the intended workload",
       "QoS: 0/1/2 with persistence",
       "Security: TLS 1.3, mutual auth",
       "Edge buffering: 24hr local storage",
@@ -36,7 +36,7 @@ const LAYERS = [
     icon: Database,
     details: [
       "Platform: Apache Kafka 3.6+",
-      "Topics: 10K+ partitioned topics",
+      "Topics: partitioned by workload",
       "Retention: 7-30 days tiered storage",
       "Compression: ZSTD, Snappy, LZ4",
       "Exactly-once semantics",
@@ -66,7 +66,7 @@ const LAYERS = [
     number: "04",
     name: "COMPUTER VISION MODELS",
     tech: "OPENCV",
-    description: "Industrial computer vision pipelines: detection, tracking, segmentation, and edge analytics at 41 FPS.",
+    description: "Industrial computer vision pipelines: detection, tracking, segmentation, and edge analytics on cloud or edge infrastructure.",
     color: "#10b981",
     bgColor: "rgba(16,185,129,0.15)",
     icon: Eye,
@@ -120,7 +120,7 @@ const LAYERS = [
     number: "07",
     name: "REAL-TIME DASHBOARD",
     tech: "WEBSOCKET",
-    description: "WebSocket-powered real-time operational dashboards with sub-100ms update latency.",
+    description: "WebSocket-powered real-time operational dashboards with streaming updates.",
     color: "#78350f",
     bgColor: "rgba(120,53,15,0.15)",
     icon: Network,
@@ -129,7 +129,7 @@ const LAYERS = [
       "State: CRDTs, operational transforms",
       "Rendering: Canvas, WebGL, WebGPU",
       "Workers: OffscreenCanvas, Web Workers",
-      "Latency: <100ms end-to-end",
+      "Latency: measured against project requirements",
     ],
     connections: ["cloud"],
   },
@@ -181,7 +181,7 @@ export function ArchitectureSection() {
 
   return (
     <section id="architecture" className="py-16 lg:py-20 bg-white border-b border-slate-200 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(79,70,229,0.03)_0%,transparent_50%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(180,83,9,0.03)_0%,transparent_50%)] pointer-events-none" />
       
       <div className="section-container relative z-10">
         <motion.div
@@ -221,7 +221,7 @@ export function ArchitectureSection() {
               </div>
             </div>
             
-            <div className="space-y-2" role="tablist" aria-label="Architecture layers">
+            <div className="space-y-2" role="tablist" aria-label="Architecture layers" aria-orientation="vertical">
               {LAYERS.map((layer) => {
                 const isSelected = selectedLayer === layer.id;
                 const isExpanded = expandedLayers.has(layer.id);
@@ -233,7 +233,23 @@ export function ArchitectureSection() {
                     aria-selected={isSelected}
                     aria-controls={`panel-${layer.id}`}
                     id={`tab-${layer.id}`}
-                    onClick={() => setSelectedLayer(layer.id)}
+                    tabIndex={isSelected ? 0 : -1}
+                    aria-expanded={isExpanded}
+                    onClick={() => {
+                      setSelectedLayer(layer.id);
+                      toggleLayer(layer.id);
+                    }}
+                    onKeyDown={(event) => {
+                      const keys = ["ArrowDown", "ArrowUp", "Home", "End"];
+                      if (!keys.includes(event.key)) return;
+                      event.preventDefault();
+                      const index = LAYERS.findIndex((item) => item.id === layer.id);
+                      const nextIndex = event.key === "Home" ? 0 : event.key === "End" ? LAYERS.length - 1
+                        : (index + (event.key === "ArrowDown" ? 1 : -1) + LAYERS.length) % LAYERS.length;
+                      const nextLayer = LAYERS[nextIndex];
+                      setSelectedLayer(nextLayer.id);
+                      document.getElementById(`tab-${nextLayer.id}`)?.focus();
+                    }}
                     whileHover={{ x: 4 }}
                     transition={{ duration: 0.2 }}
                     className={cn(
@@ -391,6 +407,7 @@ function ArchitectureCanvas({
 
     const dpr = Math.min(window.devicePixelRatio, 2);
     
+    const layerPositions: Record<string, { x: number; y: number }> = {};
     const resize = () => {
       const rect = canvas.getBoundingClientRect();
       canvas.width = rect.width * dpr;
@@ -398,12 +415,6 @@ function ArchitectureCanvas({
       canvas.style.width = `${rect.width}px`;
       canvas.style.height = `${rect.height}px`;
       ctx.scale(dpr, dpr);
-    };
-
-    resize();
-    window.addEventListener("resize", resize);
-
-    const layerPositions: Record<string, { x: number; y: number }> = {};
     const centerX = canvas.width / dpr / 2;
     const centerY = canvas.height / dpr / 2;
     const radius = Math.min(canvas.width / dpr, canvas.height / dpr) * 0.35;
@@ -415,6 +426,11 @@ function ArchitectureCanvas({
         y: centerY + Math.sin(angle) * radius,
       };
     });
+
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
 
     const drawConnection = (from: string, to: number, progress: number) => {
       const start = layerPositions[from];
@@ -454,6 +470,9 @@ function ArchitectureCanvas({
       ctx.shadowBlur = 0;
     };
 
+    let frame = 0;
+    let inView = false;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const animate = () => {
       timeRef.current += 0.016;
       const width = canvas.width / dpr;
@@ -504,12 +523,24 @@ function ArchitectureCanvas({
         ctx.fillText(`[${layer.tech}]`, pos.x, pos.y - size - 18);
       });
 
-      requestAnimationFrame(animate);
+      if (inView && !document.hidden && !reducedMotion.matches) frame = requestAnimationFrame(animate);
     };
 
+    const redraw = () => { cancelAnimationFrame(frame); animate(); };
+    const observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; redraw(); });
+    observer.observe(canvas);
+    document.addEventListener("visibilitychange", redraw);
+    reducedMotion.addEventListener("change", redraw);
+    window.addEventListener("resize", redraw);
     animate();
-
-    return () => window.removeEventListener("resize", resize);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", redraw);
+      reducedMotion.removeEventListener("change", redraw);
+      window.removeEventListener("resize", redraw);
+      window.removeEventListener("resize", resize);
+    };
   }, [layers, connections, selectedLayer]);
 
   return (

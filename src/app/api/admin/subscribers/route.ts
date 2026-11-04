@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { pagination } from "@/lib/validation";
+import { apiError } from "@/lib/api";
 
 /** GET all subscribers (admin only) */
 export async function GET(request: NextRequest) {
@@ -12,9 +14,7 @@ export async function GET(request: NextRequest) {
     }
 
     const url = new URL(request.url);
-    const page = parseInt(url.searchParams.get("page") || "1");
-    const limit = parseInt(url.searchParams.get("limit") || "50");
-    const offset = (page - 1) * limit;
+    const { page, limit, offset } = pagination(url.searchParams, 50);
 
     const { data, error, count } = await supabase
       .from("newsletter_subscriptions")
@@ -28,7 +28,6 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({ data, count, page, limit }, { status: 200 });
   } catch (err) {
-    console.error("Admin subscribers API error:", err);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return apiError(err, "Admin subscribers request failed");
   }
 }

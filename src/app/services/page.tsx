@@ -1,31 +1,22 @@
 "use client";
 
-import * as React from "react";
+import { Breadcrumbs } from "@/components/navigation/Breadcrumbs";
+import Link from "next/link";
+import { services } from "@/lib/services";
+import { companyDescription } from "@/lib/site";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { pageGraph } from "@/lib/seo";
+import { SiteHeader } from "@/components/navigation/SiteHeader";
+
+
 import { motion } from "framer-motion";
-import {
-  ArrowLeft,
-  ArrowRight,
-  Cpu,
-  Eye,
-  Bot,
-  Server,
-  Shield,
-  Zap,
-  Network,
-  Database,
-  Globe,
-  Layers,
-  Monitor,
-  Terminal,
-  CheckCircle2,
-  Sparkles,
-  type LucideIcon,
-} from "lucide-react";
-import { Button, NuovxLogo, Badge } from "@/components/ui";
+import { ArrowRight, Cpu, Eye, Bot, Server, Database, Layers, Monitor, CheckCircle2, Sparkles, type LucideIcon } from "lucide-react";
+import { Button, Badge } from "@/components/ui";
 import { Footer } from "@/components/footer/Footer";
 
 interface Service {
   id: string;
+  slug: string;
   icon: LucideIcon;
   title: string;
   subtitle: string;
@@ -36,146 +27,13 @@ interface Service {
   deliverables: string[];
 }
 
-const SERVICES: Service[] = [
-  {
-    id: "ai-infrastructure",
-    icon: Cpu,
-    title: "AI Infrastructure & Model Serving",
-    subtitle: "GPU-ACCELERATED INFERENCE AT SCALE",
-    description:
-      "Design and deploy enterprise-grade AI inference engines with sub-12ms P99 latency. From CUDA kernel optimization to multi-tenant TensorRT serving on DGX clusters.",
-    capabilities: [
-      "Custom CUDA kernel development and optimization",
-      "TensorRT and vLLM model serving pipelines",
-      "Distributed inference with continuous dynamic batching",
-      "FP8/FP16 quantization and model compression",
-      "GPU cluster orchestration on Kubernetes",
-    ],
-    technologies: ["CUDA 12.4", "TensorRT 10", "vLLM", "Triton Server", "PyTorch 2.3", "ONNX Runtime"],
-    color: "#b45309",
-    deliverables: [
-      "Production-ready inference API with autoscaling",
-      "Model registry with versioning and A/B testing",
-      "Performance benchmarking and optimization report",
-      "Monitoring dashboards with GPU telemetry",
-    ],
-  },
-  {
-    id: "computer-vision",
-    icon: Eye,
-    title: "Computer Vision & Edge AI",
-    subtitle: "41 FPS INDUSTRIAL VISION PIPELINES",
-    description:
-      "Build real-time video analytics systems for industrial quality control, safety monitoring, and automated inspection — deployed on edge gateways at 41+ FPS.",
-    capabilities: [
-      "Real-time object detection (YOLOv9, RT-DETR)",
-      "Multi-object tracking (ByteTrack, DeepSORT)",
-      "Zero-defect optical quality inspection",
-      "Privacy-preserving edge inference on Jetson Orin",
-      "Multi-camera stream orchestration via DeepStream",
-    ],
-    technologies: ["YOLOv9", "RT-DETR", "DeepStream", "GStreamer", "TensorRT", "Jetson AGX Orin"],
-    color: "#10b981",
-    deliverables: [
-      "End-to-end vision pipeline with edge deployment",
-      "Real-time dashboard for visual analytics",
-      "Custom model training and evaluation framework",
-      "Deployment automation with OTA updates",
-    ],
-  },
-  {
-    id: "robotics",
-    icon: Bot,
-    title: "Robotics & Autonomous Systems",
-    subtitle: "ROS 2 FLEET ORCHESTRATION",
-    description:
-      "Full-stack autonomous robotics — from ROS 2 Humble control systems and Nav2 path planning to fleet coordination for warehouse AMRs and industrial manipulators.",
-    capabilities: [
-      "ROS 2 Humble middleware and custom node development",
-      "Nav2 costmap and trajectory planning",
-      "Digital twin validation with Isaac Sim",
-      "Multi-robot fleet coordination and dispatch",
-      "Hardware-in-the-loop testing and safety certification",
-    ],
-    technologies: ["ROS 2 Humble", "Nav2", "MoveIt 2", "Isaac Sim", "Fast DDS", "ROS 2 Control"],
-    color: "#d97706",
-    deliverables: [
-      "Production robot control stack with safety states",
-      "Fleet management dashboard and telemetry",
-      "Simulation environment for policy validation",
-      "Integration with existing warehouse systems",
-    ],
-  },
-  {
-    id: "cloud-infrastructure",
-    icon: Server,
-    title: "Cloud & Kubernetes Infrastructure",
-    subtitle: "99.999% RELIABILITY ENGINEERING",
-    description:
-      "Architect and operate distributed cloud infrastructure with multi-region Kubernetes, automated GitOps pipelines, and chaos engineering for mission-critical workloads.",
-    capabilities: [
-      "Multi-region Kubernetes cluster architecture",
-      "ArgoCD GitOps with automated rollouts",
-      "Cilium eBPF networking and service mesh",
-      "KEDA event-driven autoscaling",
-      "Disaster recovery and active-active replication",
-    ],
-    technologies: ["Kubernetes 1.29", "ArgoCD", "Cilium eBPF", "KEDA", "Istio", "Helm"],
-    color: "#9a3412",
-    deliverables: [
-      "Production Kubernetes infrastructure with IaC",
-      "CI/CD pipeline with canary deployments",
-      "Observability stack (Prometheus, Grafana, Loki)",
-      "Disaster recovery runbooks and chaos tests",
-    ],
-  },
-  {
-    id: "data-engineering",
-    icon: Database,
-    title: "Real-Time Data & Event Systems",
-    subtitle: "HIGH-THROUGHPUT EVENT STREAMING",
-    description:
-      "Build real-time data architectures with Apache Kafka, ClickHouse analytics, and WebSocket-powered dashboards for sub-100ms operational intelligence.",
-    capabilities: [
-      "Apache Kafka event streaming with exactly-once semantics",
-      "ClickHouse and TimescaleDB analytical pipelines",
-      "Real-time WebSocket dashboard infrastructure",
-      "Data quality with Great Expectations",
-      "Feature stores and ML data pipelines",
-    ],
-    technologies: ["Apache Kafka 3.6", "ClickHouse", "TimescaleDB", "Redis", "PostgreSQL 16", "Flink"],
-    color: "#f59e0b",
-    deliverables: [
-      "Event-driven data architecture with schemas",
-      "Real-time analytics dashboards",
-      "Data pipeline with quality monitoring",
-      "API layer with rate limiting and caching",
-    ],
-  },
-  {
-    id: "operations",
-    icon: Monitor,
-    title: "Operational Intelligence & Monitoring",
-    subtitle: "PREDICTIVE ANALYTICS & AUTOMATION",
-    description:
-      "Enterprise monitoring platforms with predictive anomaly detection, automated incident response, and live operational dashboards for infrastructure teams.",
-    capabilities: [
-      "Predictive anomaly detection with ML models",
-      "Automated incident response and escalation",
-      "SLA monitoring with proactive alerting",
-      "Capacity forecasting and cost optimization",
-      "Runbook automation and chaos engineering",
-    ],
-    technologies: ["Prometheus", "Grafana", "PagerDuty", "OpenTelemetry", "Temporal", "Prophet"],
-    color: "#f43f5e",
-    deliverables: [
-      "Custom monitoring platform with ML-powered alerts",
-      "Executive dashboards with KPI tracking",
-      "Automated remediation playbooks",
-      "Monthly reliability and cost optimization reports",
-    ],
-  },
-];
+const serviceIcons = [Cpu, Eye, Database, Monitor, Bot, Server];
+const SERVICES: Service[] = services.map((service, index) => ({
+  id: service.anchor, slug: service.slug, icon: serviceIcons[index], title: service.name,
+  subtitle: service.shortName.toUpperCase(), description: service.description,
+  capabilities: [...service.capabilities], technologies: [...service.technologies], color: service.color,
+  deliverables: [...service.applications],
+}));
 
 const ENGAGEMENT_MODELS = [
   {
@@ -192,8 +50,8 @@ const ENGAGEMENT_MODELS = [
   },
   {
     title: "Managed Operations",
-    description: "We build, deploy, and operate the system with guaranteed SLAs.",
-    features: ["24/7 operations", "99.999% SLA", "Proactive monitoring", "Incident response"],
+    description: "Deployment and operational support scoped to the needs of your system.",
+    features: ["Operational planning", "Agreed service levels", "Monitoring design", "Incident workflows"],
     color: "#9a3412",
   },
 ];
@@ -202,38 +60,15 @@ export default function ServicesPage() {
   return (
     <div className="flex flex-col min-h-screen bg-white text-slate-900 selection:bg-accent/30 selection:text-white">
       {/* ── Header ── */}
-      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-2xl border-b border-border shadow-xs">
-        <div className="section-container flex items-center justify-between h-16 lg:h-[4.5rem]">
-          <div className="flex items-center gap-6">
-            <a href="/" className="flex items-center group py-1">
-              <NuovxLogo variant="light" size="sm" showTagline={false} />
-            </a>
-            <span className="h-4 w-px bg-border hidden sm:block" />
-            <a
-              href="/"
-              className="hidden sm:flex items-center gap-1.5 text-xs font-mono text-text-muted hover:text-accent transition-colors"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              Back to Home
-            </a>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ai"
-              size="sm"
-              className="rounded-xl px-4 shadow-sm"
-              asChild
-            >
-              <a href="/contact">Contact Us</a>
-            </Button>
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
+      <main id="main-content" tabIndex={-1}>
+      <Breadcrumbs items={[{ name: "Services" }]} />
+      <JsonLd data={pageGraph("/services", "Services", companyDescription)} />
 
       {/* ── Hero ── */}
       <section className="relative py-20 lg:py-28 overflow-hidden bg-white border-b border-slate-200">
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[radial-gradient(ellipse,rgba(99,102,241,0.14)_0%,transparent_70%)]" />
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[500px] bg-[radial-gradient(ellipse,rgba(180,83,9,0.14)_0%,transparent_70%)]" />
         </div>
 
         <div className="section-container relative z-10 text-center max-w-4xl mx-auto">
@@ -251,12 +86,11 @@ export default function ServicesPage() {
           </h1>
 
           <p className="text-base sm:text-lg text-text-secondary leading-relaxed max-w-2xl mx-auto mb-10">
-            From microsecond GPU inference to autonomous fleet orchestration —
-            we architect, build, and operate mission-critical intelligent systems at enterprise scale.
+            {companyDescription}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3">
-            {["CUDA Optimization", "Computer Vision", "ROS 2 Robotics", "Kubernetes", "Real-Time Analytics", "Edge AI"].map((pill) => (
+            {services.map((service) => service.shortName).map((pill) => (
               <span
                 key={pill}
                 className="px-3.5 py-1.5 rounded-full text-xs font-mono border border-border bg-bg-card text-text-secondary flex items-center gap-1.5"
@@ -271,6 +105,7 @@ export default function ServicesPage() {
 
       {/* ── Services Grid ── */}
       <section className="py-16 lg:py-24 bg-bg-secondary/60 border-t border-border">
+        <span id="operations" className="block scroll-mt-36" />
         <div className="section-container">
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -283,7 +118,7 @@ export default function ServicesPage() {
               Engineering Services
             </h2>
             <p className="text-text-secondary leading-relaxed">
-              Six specialized practices, each built on production-grade tooling and deep domain expertise.
+              Six connected areas of engineering, from data and models to physical systems and deployment.
             </p>
           </motion.div>
 
@@ -291,6 +126,7 @@ export default function ServicesPage() {
             {SERVICES.map((service, index) => (
               <motion.div
                 key={service.id}
+                id={service.id}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -387,13 +223,13 @@ export default function ServicesPage() {
         </div>
       </section>
 
+      </main>
       <Footer />
     </div>
   );
 }
 
-function ServiceCard({ service, index }: { service: Service; index: number }) {
-  const [expanded, setExpanded] = React.useState(false);
+function ServiceCard({ service }: { service: Service; index: number }) {
   const Icon = service.icon;
 
   return (
@@ -426,6 +262,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
             </div>
 
             <p className="text-text-secondary leading-relaxed mb-5">{service.description}</p>
+            <Link href={`/services/${service.slug}`} className="inline-block mb-5 font-semibold text-accent">Explore {service.title} →</Link>
 
             {/* Capabilities */}
             <div className="space-y-2 mb-5">
@@ -455,7 +292,7 @@ function ServiceCard({ service, index }: { service: Service; index: number }) {
             <div className="p-5 rounded-xl bg-bg-secondary/80 border border-border">
               <h4 className="text-xs font-mono font-bold text-text-muted uppercase tracking-widest mb-4 flex items-center gap-1.5">
                 <Layers className="w-3.5 h-3.5 text-accent" />
-                KEY DELIVERABLES
+                POTENTIAL APPLICATIONS
               </h4>
               <div className="space-y-3">
                 {service.deliverables.map((del, i) => (

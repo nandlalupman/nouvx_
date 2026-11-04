@@ -2,14 +2,10 @@
 
 import * as React from "react";
 import { motion } from "framer-motion";
-import { 
-  Server, Eye, Bot, Activity, Database, Zap, 
-  TrendingUp, TrendingDown, Minimize2, Maximize2,
-  AlertTriangle, CheckCircle, XCircle, Loader2
-} from "lucide-react";
+import { Server, Eye, Bot, Database, Zap, TrendingDown, Minimize2, Maximize2, AlertTriangle, CheckCircle, XCircle, Loader2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, Badge } from "@/components/ui";
 import { cn } from "@/lib/utils";
-import { MetricCounter } from "@/components/hero";
+import { MetricCounter } from "@/components/ui/MetricCounter";
 
 const METRICS: Array<{
   id: string;
@@ -66,11 +62,14 @@ export function OperationsSection() {
   const [timeRange, setTimeRange] = React.useState("1h");
   const [paused, setPaused] = React.useState(false);
 
-  const graphData = GRAPH_DATA[activeTab as keyof typeof GRAPH_DATA];
+  const source = GRAPH_DATA[activeTab as keyof typeof GRAPH_DATA];
+  const samples = ({ "5m": 10, "15m": 25, "1h": 50, "6h": 72, "24h": 96 } as Record<string, number>)[timeRange];
+  const graphData = React.useMemo(() => Array.from({ length: samples }, (_, index) => source[Math.round(index / (samples - 1) * (source.length - 1))]), [source, samples]);
+  const selectedIndex = Math.min(selectedSample, graphData.length - 1);
 
   return (
     <section id="operations" className="py-16 lg:py-20 bg-slate-50/70 border-b border-slate-200 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(79,70,229,0.03)_0%,transparent_50%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_right,rgba(180,83,9,0.03)_0%,transparent_50%)] pointer-events-none" />
       
       <div className="section-container relative z-10">
         <motion.div
@@ -82,7 +81,7 @@ export function OperationsSection() {
         >
           <Badge variant="accent" size="md" className="mb-4 flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-success animate-pulse-glow" />
-            AI OPERATIONS CENTER
+            AI OPERATIONS DEMONSTRATION
           </Badge>
           <h2 className="section-title font-display font-bold">
             MISSION-CRITICAL
@@ -109,7 +108,7 @@ export function OperationsSection() {
                       return <TabIcon className={`w-5 h-5 ${tabColor}`} />;
                     })()}
                     <CardTitle className="text-lg">{TABS.find(t => t.id === activeTab)?.label}</CardTitle>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-success/20 text-success border border-success/30">LIVE</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-success/20 text-success border border-success/30">DEMO</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <select
@@ -138,21 +137,23 @@ export function OperationsSection() {
               <CardContent className="pt-0">
                 <LiveGraph 
                   data={graphData} 
-                  selectedIndex={selectedSample}
+                  selectedIndex={selectedIndex}
                   onSelect={setSelectedSample}
                   color={TABS.find(t => t.id === activeTab)?.color?.replace("text-", "") || "accent"}
                   paused={paused}
                 />
+                <input type="range" min={0} max={graphData.length - 1} value={selectedIndex} onChange={(event) => setSelectedSample(Number(event.target.value))} aria-label="Select graph sample" className="mt-4 w-full accent-amber-700" />
+                <p className="mt-2 text-xs text-text-muted">Interactive demonstration using sample data.</p>
                 <div className="flex items-center justify-between mt-4 pt-4 border-t border-border">
                   <div className="flex items-center gap-4 text-sm text-text-secondary">
-                    <span className="font-mono">SAMPLE {selectedSample}</span>
+                    <span className="font-mono">SAMPLE {selectedIndex}</span>
                     <span className="flex items-center gap-1">
                       <span className="w-2 h-2 rounded-full" style={{ backgroundColor: `var(--${TABS.find(t => t.id === activeTab)?.color?.replace("text-", "")})` }} />
-                      <span>{GRAPH_DATA[activeTab as keyof typeof GRAPH_DATA][selectedSample].toFixed(1)}</span>
+                      <span>{graphData[selectedIndex].toFixed(1)}</span>
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-text-muted font-mono">
-                    <span>INFRASTRUCTURE STREAM / NODE {Math.floor(selectedSample / 5) + 1}</span>
+                    <span>INFRASTRUCTURE STREAM / NODE {Math.floor(selectedIndex / 5) + 1}</span>
                   </div>
                 </div>
               </CardContent>
@@ -232,7 +233,6 @@ export function OperationsSection() {
                   : "bg-bg-card border border-border text-text-secondary hover:text-text-primary hover:border-border-bright"
               )}
               aria-pressed={activeTab === tab.id}
-              role="tab"
             >
               <tab.icon className="w-4 h-4" style={{ color: `var(--${tab.color?.replace("text-", "")})` }} />
               {tab.label}
@@ -378,6 +378,7 @@ function LiveGraph({
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+    animatedDataRef.current = [...data];
 
     const dpr = Math.min(window.devicePixelRatio, 2);
     
@@ -402,6 +403,9 @@ function LiveGraph({
 
     canvas.addEventListener("click", handleClick);
 
+    let frame = 0;
+    let inView = false;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const animate = () => {
       if (!paused) {
         timeRef.current += 0.02;
@@ -483,12 +487,23 @@ function LiveGraph({
       ctx.lineWidth = 2;
       ctx.stroke();
 
-      requestAnimationFrame(animate);
+      if (inView && !document.hidden && !paused && !reducedMotion.matches) frame = requestAnimationFrame(animate);
     };
 
+    const redraw = () => { cancelAnimationFrame(frame); animate(); };
+    const observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; redraw(); });
+    observer.observe(canvas);
+    document.addEventListener("visibilitychange", redraw);
+    reducedMotion.addEventListener("change", redraw);
+    window.addEventListener("resize", redraw);
     animate();
 
     return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", redraw);
+      reducedMotion.removeEventListener("change", redraw);
+      window.removeEventListener("resize", redraw);
       window.removeEventListener("resize", resize);
       canvas.removeEventListener("click", handleClick);
     };
@@ -498,7 +513,7 @@ function LiveGraph({
     <canvas
       ref={canvasRef}
       className="w-full h-[300px] cursor-crosshair"
-      aria-label={`Live ${color} metrics graph`}
+      aria-label="Illustrative operations graph using sample data"
       role="img"
     />
   );
