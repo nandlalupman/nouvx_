@@ -188,7 +188,7 @@ export default function CareersPage() {
 
           <p className="text-base sm:text-lg text-text-secondary leading-relaxed max-w-2xl mx-auto mb-10">
             We are assembling a world-class team of systems architects, GPU performance engineers, and roboticists.
-            Together, we engineer sovereign infrastructure for autonomous physical machines.
+            Together, we build robotics software, automate workflows with AI, and develop machine learning models.
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3">

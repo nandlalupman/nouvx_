@@ -4,7 +4,7 @@ import { ChevronRight } from "lucide-react";
 import "./Hero.css";
 
 const solutions = [
-  { title: "AI infrastructure", description: "Model serving, compute, and deployment", href: "/services/artificial-intelligence" },
+  { title: "AI automation", description: "Automate everyday workflows with AI", href: "/services/artificial-intelligence" },
   { title: "Computer vision", description: "From camera streams to actionable insights", href: "/services/computer-vision" },
   { title: "Robotics & automation", description: "Connected machines. Coordinated operations.", href: "/services/robotics" },
 ];
@@ -27,13 +27,12 @@ export function Hero() {
         </div>
         <div className="nx-hero-container">
           <div className="nx-hero-content">
-            <p className="nx-hero-eyebrow">AI infrastructure & enterprise engineering</p>
+            <p className="nx-hero-eyebrow">NUOVX</p>
             <h1 id="hero-title" className="nx-hero-title">
-              The foundation for intelligent systems.
+              We build intelligent systems.
             </h1>
             <p className="nx-hero-description">
-              Enterprise AI, computer vision, machine learning, NLP, robotics, and Cloud MLOps.
-              Built around your systems and your goals.
+              We focus on robotics, AI automation, artificial intelligence, and machine learning.
             </p>
             <div className="nx-hero-actions">
               <Link href="/services" className="nx-hero-primary">Explore solutions</Link>

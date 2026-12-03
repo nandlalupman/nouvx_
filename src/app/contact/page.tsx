@@ -88,15 +88,14 @@ export default function ContactPage() {
               </Badge>
 
               <h1 className="font-display font-extrabold text-3xl sm:text-4xl lg:text-5xl tracking-tight text-text-primary mb-5">
-                Deploy Sovereign{" "}
+                Discuss Your{" "}
                 <span className="bg-gradient-to-r from-text-primary via-[#b45309] to-[#d97706] bg-clip-text text-transparent">
-                  Physical AI
+                  AI Project
                 </span>
               </h1>
 
               <p className="text-base text-text-secondary leading-relaxed mb-8">
-                Connect directly with our infrastructure architects to scope autonomous fleet orchestration, 
-                AI model serving, language processing, or computer vision systems.
+                Tell our team about the intelligent system you want to build or the workflow you want to automate.
               </p>
 
               {/* Direct Touchpoints */}
@@ -270,8 +269,8 @@ export default function ContactPage() {
                           >
                             <option>Autonomous Fleet &amp; ROS 2 Control</option>
                             <option>Computer Vision &amp; Edge AI</option>
-                            <option>High-Throughput CUDA Model Serving</option>
-                            <option>Distributed Kubernetes Infrastructure</option>
+                            <option>AI &amp; Machine Learning</option>
+                            <option>AI Workflow Automation</option>
                             <option>Full-Stack Physical AI Platform</option>
                           </select>
                         </div>

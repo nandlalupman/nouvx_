@@ -115,7 +115,7 @@ const CAPABILITIES = [
   },
   {
     id: "ml-infra",
-    title: "ML Infrastructure",
+    title: "Machine Learning Operations",
     description: "Model registries, inference services, distributed training, observability, and deployment automation.",
     icon: Database,
     color: "#9a3412",

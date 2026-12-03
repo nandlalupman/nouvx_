@@ -84,9 +84,9 @@ export function OperationsSection() {
             AI OPERATIONS DEMONSTRATION
           </Badge>
           <h2 className="section-title font-display font-bold">
-            MISSION-CRITICAL
+            MONITORING
             <br />
-            <span className="gradient-text">INFRASTRUCTURE SOFTWARE</span>
+            <span className="gradient-text">INTELLIGENT SYSTEMS</span>
           </h2>
         </motion.div>
 

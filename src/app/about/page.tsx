@@ -10,7 +10,7 @@ import { ArrowRight, Sparkles, Shield, Zap, Network, Bot, Eye, Cpu, Globe, Users
 import { Button, Badge } from "@/components/ui";
 import { Footer } from "@/components/footer/Footer";
 
-const STATS = [{value:"AI & ML",label:"Intelligent systems"},{value:"Vision",label:"Visual understanding"},{value:"Robotics",label:"Physical systems"},{value:"MLOps",label:"Cloud operations"}];
+const STATS = [{value:"AI & ML",label:"Intelligent systems"},{value:"Vision",label:"Visual understanding"},{value:"Robotics",label:"Physical systems"},{value:"Automation",label:"AI workflows"}];
 
 const TIMELINE = [
 {year:"01",title:"Understand the problem",description:"Define the workflow, data requirements, constraints, and criteria for success.",color:"#b45309"},
@@ -47,7 +47,7 @@ const VALUES = [
   {
     icon: Globe,
     title: "Sovereign Systems",
-    description: "Our infrastructure runs where our clients need it — on-prem, edge, air-gapped, or hybrid cloud.",
+    description: "We design intelligent systems for the environments where our clients use them.",
     color: "#9a3412",
   },
   {
@@ -62,7 +62,7 @@ const TEAM_CAPABILITIES = [
   { icon: Cpu, label: "CUDA & TensorRT Optimization", color: "#b45309" },
   { icon: Bot, label: "ROS 2 Robotics Engineering", color: "#d97706" },
   { icon: Eye, label: "Computer Vision at Scale", color: "#10b981" },
-  { icon: Network, label: "Distributed Infrastructure", color: "#9a3412" },
+  { icon: Network, label: "AI Workflow Automation", color: "#9a3412" },
   { icon: Zap, label: "Real-Time Analytics", color: "#f59e0b" },
   { icon: Shield, label: "Security & Compliance", color: "#f43f5e" },
 ];
@@ -133,9 +133,8 @@ export default function AboutPage() {
                 <span className="gradient-text">Machines That Act</span>
               </h2>
               <p className="text-text-secondary leading-relaxed mb-6">
-                We exist to close the gap between AI research and real-world deployment. Our team builds
-                the infrastructure that allows autonomous systems to operate reliably, securely, and at scale
-                in mission-critical environments — from warehouse floors to manufacturing plants.
+                We build software that helps robots interpret sensor data and plan their next move.
+                We also use machine learning to spot patterns and automate repetitive work.
               </p>
               <p className="text-text-secondary leading-relaxed mb-8">
                 {coreServices}
@@ -174,7 +173,7 @@ export default function AboutPage() {
 
               <div className="space-y-5">
                 {[
-                  { q: "What do we build?", a: "Enterprise solutions across AI, computer vision, machine learning, NLP, robotics, and Cloud MLOps." },
+                  { q: "What do we build?", a: "Intelligent systems for robotics, AI automation, and machine learning." },
                   { q: "How do we build?", a: "Define requirements, evaluate models and software, and plan deployment and monitoring for the intended environment." },
                   { q: "Who do we build for?", a: "Enterprise teams operating at the intersection of AI, robotics, industrial automation, and edge computing." },
                 ].map((item) => (
@@ -296,8 +295,7 @@ export default function AboutPage() {
             <span className="gradient-text">Together</span>?
           </h2>
           <p className="text-text-secondary leading-relaxed mb-8 max-w-xl mx-auto">
-            Whether you need autonomous fleet infrastructure, real-time vision systems, or
-            high-throughput AI serving — we&apos;re ready to architect and deploy.
+            Tell us about the task you want to automate, the machine you want to control, or the prediction you need to make.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Button

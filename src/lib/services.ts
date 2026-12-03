@@ -1,6 +1,6 @@
 export const services = [
   {
-    slug: "artificial-intelligence", anchor: "ai-infrastructure", name: "Artificial Intelligence Solutions", shortName: "Artificial Intelligence", color: "#b45309",
+    slug: "artificial-intelligence", anchor: "ai-infrastructure", name: "AI Development & Automation", shortName: "Artificial Intelligence", color: "#b45309",
     description: "Custom AI development for enterprise workflows, from model evaluation and integration to inference services and deployment.",
     introduction: "NUOVX develops AI solutions that connect models, business data, and software workflows. The starting point is a defined task and a measurable evaluation plan, followed by integration with the systems your team uses.",
     explanation: "Artificial intelligence uses computational models to recognize patterns, generate content, or support decisions. An enterprise solution also needs reliable data access, clear permissions, evaluation, and a way for people to review uncertain outputs.",
@@ -55,9 +55,9 @@ export const services = [
     technologies: ["Perception", "Planning", "Simulation", "Telemetry"],
   },
   {
-    slug: "cloud-mlops", anchor: "cloud-infrastructure", name: "Cloud MLOps Infrastructure", shortName: "Cloud MLOps", color: "#9a3412",
-    description: "Cloud MLOps infrastructure for reproducible ML pipelines, model deployment, versioning, monitoring, and controlled updates.",
-    introduction: "NUOVX builds cloud MLOps infrastructure to move machine learning work from experimentation into maintainable services. It connects data, training, deployment, monitoring, and the process for safely updating models.",
+    slug: "cloud-mlops", anchor: "cloud-infrastructure", name: "Machine Learning Operations", shortName: "Cloud MLOps", color: "#9a3412",
+    description: "Deploy, version, and monitor machine learning models with reproducible pipelines.",
+    introduction: "NUOVX helps teams move machine learning models from experiments into everyday use. We connect training, evaluation, and monitoring so teams can track how their models perform after release.",
     explanation: "MLOps brings software delivery and operational practices to machine learning. Cloud MLOps uses cloud infrastructure for these workflows, including repeatable pipelines, versioned artifacts, model serving, and monitoring.",
     applications: ["Make model training and evaluation workflows reproducible.", "Serve models through managed APIs with controlled release processes.", "Track model versions, operational health, and changes in input data."],
     capabilities: ["Data and model pipeline orchestration", "Model registries and artifact versioning", "Containerized serving and deployment automation", "Observability, rollback, and access controls"],

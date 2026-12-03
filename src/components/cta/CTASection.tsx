@@ -51,13 +51,12 @@ export function CTASection() {
             Engage NUOVX
           </Badge>
           <h2 className="section-title mb-5">
-            Build the Next Generation of
+            Build Your Next
             <br />
-            <span className="gradient-text">Intelligent Infrastructure</span>
+            <span className="gradient-text">Intelligent System</span>
           </h2>
           <p className="text-base sm:text-lg text-text-secondary max-w-xl mx-auto leading-relaxed">
-            Bring us a system problem — AI product development, computer vision, robotics software,
-            automation, backend infrastructure, or monitoring platforms.
+            Talk to us about your robotics, AI automation, or machine learning project.
           </p>
         </motion.div>
 
